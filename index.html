@@ -94,12 +94,32 @@
   .menu-dropdown button:hover{background:var(--bg)}
   .menu-dropdown button.danger-item{color:var(--danger)}
 
-  /* Stats simples */
+  /* Stats */
   .stats{display:flex;gap:12px;flex-wrap:wrap}
   .stat{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--border);
         border-radius:12px;padding:12px;text-align:center}
   .stat b{display:block;font-size:22px}
   .stat span{font-size:12px;color:var(--muted)}
+
+  /* Doughnut */
+  .donut-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:14px;
+              background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .donut-canvas-box{position:relative;width:180px;height:180px;flex:0 0 auto}
+  .donut-canvas-box canvas{width:180px;height:180px;display:block}
+  .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;
+                align-items:center;justify-content:center;pointer-events:none;text-align:center}
+  .donut-center .pct{font-size:28px;font-weight:700;line-height:1;color:var(--text)}
+  .donut-center .lbl{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.6px}
+  .donut-legend{flex:1;min-width:160px;display:flex;flex-direction:column;gap:8px}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:13px}
+  .legend-dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+  .legend-item .name{color:var(--text)}
+  .legend-item .count{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+  .donut-empty{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+  @media(max-width:520px){
+    .donut-wrap{justify-content:center;text-align:center}
+    .donut-legend{width:100%}
+  }
 
   /* Modales */
   .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;
@@ -121,7 +141,7 @@
   .toast.out{animation:slideOut .25s ease forwards}
   @keyframes slideOut{to{transform:translateX(120%);opacity:0}}
 
-  /* ===== Notificación de vidrio (glassmorphism) ===== */
+  /* Notificación de vidrio */
   .glass-confirm{
     position:fixed;left:50%;bottom:24px;transform:translate(-50%, 140%);
     z-index:200;pointer-events:auto;
@@ -136,7 +156,6 @@
     opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .25s ease;
   }
   .glass-confirm.show{transform:translate(-50%, 0);opacity:1}
-  /* Reflejo diagonal brillante */
   .glass-confirm::before{
     content:"";position:absolute;inset:-40% -20%;
     background:linear-gradient(115deg,
@@ -195,6 +214,7 @@
 </header>
 
 <main>
+  <!-- Resumen + Doughnut -->
   <section class="panel">
     <h2>Resumen</h2>
     <div class="stats">
@@ -202,6 +222,17 @@
       <div class="stat"><b id="statDoing">0</b><span>En proceso</span></div>
       <div class="stat"><b id="statDone">0</b><span>Terminadas</span></div>
       <div class="stat"><b id="statTotal">0</b><span>Total</span></div>
+    </div>
+
+    <div class="donut-wrap" id="donutWrap">
+      <div class="donut-canvas-box">
+        <canvas id="donutCanvas" width="180" height="180" aria-label="Distribución de tareas por estado"></canvas>
+        <div class="donut-center">
+          <span class="pct" id="donutPct">0%</span>
+          <span class="lbl" id="donutLbl">Terminadas</span>
+        </div>
+      </div>
+      <div class="donut-legend" id="donutLegend"></div>
     </div>
   </section>
 
@@ -373,7 +404,7 @@
   </div>
 </div>
 
-<!-- Notificación de vidrio (confirmación de cambio de columna) -->
+<!-- Notificación de vidrio -->
 <div class="glass-confirm" id="glassConfirm" role="alertdialog" aria-live="assertive" aria-hidden="true">
   <p class="gc-msg" id="gcMsg"></p>
   <div class="gc-actions">
@@ -503,7 +534,7 @@ const glassConfirm = document.getElementById('glassConfirm');
 const gcMsg = document.getElementById('gcMsg');
 const gcOk = document.getElementById('gcOk');
 const gcCancel = document.getElementById('gcCancel');
-let pendingMove = null; // { taskId, fromCol, toCol }
+let pendingMove = null;
 
 const CONFIRM_RULES = {
   'todo->doing': {
@@ -517,7 +548,6 @@ const CONFIRM_RULES = {
 };
 
 function openGlassConfirm({ message, cancelLabel, onConfirm, onCancel }){
-  // Anti-apilamiento: si hay una activa, cancelarla primero
   if(pendingMove){ closeGlassConfirm(true); }
   gcMsg.textContent = message;
   gcCancel.textContent = cancelLabel || 'Cancelar';
@@ -525,8 +555,6 @@ function openGlassConfirm({ message, cancelLabel, onConfirm, onCancel }){
   glassConfirm.classList.add('show');
   glassConfirm.setAttribute('aria-hidden','false');
   pendingMove = { onConfirm, onCancel };
-
-  // Foco en el botón de confirmar para accesibilidad
   setTimeout(()=>gcOk.focus(), 50);
 }
 
@@ -555,17 +583,12 @@ document.addEventListener('keydown', e=>{
 /* ========== MOVIMIENTO DE TAREAS ========== */
 const STATUSES = ['todo','doing','done'];
 
-/**
- * Punto único de entrada para mover una tarea.
- * Decide si requiere confirmación de vidrio o si pasa directo.
- */
 function requestMove(taskId, toCol, opts = {}){
   const t = state.tasks.find(x=>x.id===taskId);
   if(!t) return;
   const fromCol = t.status;
   if(fromCol === toCol) return;
 
-  // Si hay una confirmación pendiente, la cancelamos antes de evaluar la nueva
   if(pendingMove) closeGlassConfirm(true);
 
   const key = `${fromCol}->${toCol}`;
@@ -577,9 +600,7 @@ function requestMove(taskId, toCol, opts = {}){
       cancelLabel: rule.cancelLabel,
       onConfirm: ()=>applyMove(taskId, fromCol, toCol, opts),
       onCancel: ()=>{
-        // No se toca localStorage ni el estado. Solo feedback opcional.
         showToast('Movimiento cancelado', '↩️');
-        // Devolver foco a la tarjeta original si existe
         requestAnimationFrame(()=>{
           const c = document.querySelector(`.card[data-id="${taskId}"]`);
           if(c) c.focus();
@@ -587,7 +608,6 @@ function requestMove(taskId, toCol, opts = {}){
       }
     });
   } else {
-    // Otros movimientos (volver atrás, saltos) pasan directo
     applyMove(taskId, fromCol, toCol, opts);
   }
 }
@@ -595,7 +615,6 @@ function requestMove(taskId, toCol, opts = {}){
 function applyMove(taskId, fromCol, toCol, opts){
   const t = state.tasks.find(x=>x.id===taskId);
   if(!t) return;
-  // Verificación defensiva: la columna de origen debe coincidir
   if(t.status !== fromCol) return;
   t.status = toCol;
   if(toCol==='done' && !t.completedAt) t.completedAt = Date.now();
@@ -727,7 +746,6 @@ document.addEventListener('keydown', e=>{
   }
 });
 
-/* Drag & Drop: interceptamos en drop, no aplicamos directo */
 document.querySelectorAll('.col').forEach(col=>{
   col.addEventListener('dragover', e=>{ e.preventDefault(); col.classList.add('drag-over'); });
   col.addEventListener('dragleave', ()=>col.classList.remove('drag-over'));
@@ -842,8 +860,6 @@ editForm.addEventListener('submit', e=>{
 
   const newStatus = document.getElementById('editStatus').value;
   if(newStatus !== t.status){
-    // El cambio de estado desde el modal no pasa por la confirmación de vidrio:
-    // es una acción explícita dentro de un formulario de edición.
     t.status = newStatus;
     if(t.status==='done' && !t.completedAt) t.completedAt = Date.now();
     if(t.status!=='done') t.completedAt = null;
@@ -879,21 +895,124 @@ deleteConfirm.addEventListener('click', ()=>{
   showToast('Tarea eliminada', '🗑️');
 });
 
-/* ========== ESTADÍSTICAS SIMPLES ========== */
+/* ========== ESTADÍSTICAS + DOUGHNUT ========== */
+const donutCanvas = document.getElementById('donutCanvas');
+const donutPct = document.getElementById('donutPct');
+const donutLbl = document.getElementById('donutLbl');
+const donutLegend = document.getElementById('donutLegend');
+
+function readColors(){
+  const s = getComputedStyle(document.body);
+  return {
+    todo:  s.getPropertyValue('--accent').trim()  || '#7c5cff',
+    doing: s.getPropertyValue('--accent2').trim() || '#22d3ee',
+    done:  s.getPropertyValue('--danger').trim()  || '#ff5c7a',
+    muted: s.getPropertyValue('--muted').trim()   || '#9aa0c3',
+    text:  s.getPropertyValue('--text').trim()    || '#e8eaf6',
+    border:s.getPropertyValue('--border').trim()  || '#262b45',
+    bg:    s.getPropertyValue('--bg').trim()      || '#0f1220'
+  };
+}
+
 function renderStats(){
-  const todo = state.tasks.filter(t=>t.status==='todo').length;
+  const todo  = state.tasks.filter(t=>t.status==='todo').length;
   const doing = state.tasks.filter(t=>t.status==='doing').length;
-  const done = state.tasks.filter(t=>t.status==='done').length;
+  const done  = state.tasks.filter(t=>t.status==='done').length;
+  const total = state.tasks.length;
+
   document.getElementById('statTodo').textContent = todo;
   document.getElementById('statDoing').textContent = doing;
   document.getElementById('statDone').textContent = done;
-  document.getElementById('statTotal').textContent = state.tasks.length;
+  document.getElementById('statTotal').textContent = total;
+
+  // Porcentaje central
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+  donutPct.textContent = pct + '%';
+  donutLbl.textContent = total === 0 ? 'Sin tareas' : 'Terminadas';
+
+  // Leyenda
+  const colors = readColors();
+  const items = [
+    { key:'todo',  name:'Pendiente',  count:todo,  color:colors.todo  },
+    { key:'doing', name:'En proceso', count:doing, color:colors.doing },
+    { key:'done',  name:'Terminado',  count:done,  color:colors.done  }
+  ];
+  donutLegend.innerHTML = items.map(it=>`
+    <div class="legend-item">
+      <span class="legend-dot" style="background:${it.color}"></span>
+      <span class="name">${it.name}</span>
+      <span class="count">${it.count}</span>
+    </div>
+  `).join('') + (total === 0
+    ? `<div class="donut-empty">Aún no hay tareas. Añade una para ver tu progreso.</div>`
+    : '');
+
+  drawDonut({ todo, doing, done, total }, colors);
+}
+
+function drawDonut(counts, colors){
+  const c = donutCanvas;
+  const dpr = window.devicePixelRatio || 1;
+  const size = 180;
+  c.width = size * dpr;
+  c.height = size * dpr;
+  c.style.width = size + 'px';
+  c.style.height = size + 'px';
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,size,size);
+
+  const cx = size/2, cy = size/2;
+  const radius = 66;
+  const lineWidth = 22;
+
+  // Anillo de fondo
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI*2);
+  ctx.strokeStyle = colors.border;
+  ctx.lineWidth = lineWidth;
+  ctx.stroke();
+
+  const total = counts.total;
+  if(total === 0){
+    // Estado vacío: solo el anillo tenue
+    return;
+  }
+
+  const segments = [
+    { value: counts.todo,  color: colors.todo  },
+    { value: counts.doing, color: colors.doing },
+    { value: counts.done,  color: colors.done  }
+  ].filter(s=>s.value > 0);
+
+  // Empezar arriba (-90°) y avanzar en sentido horario
+  let start = -Math.PI/2;
+  const gap = 0.02; // pequeño espacio entre segmentos
+  segments.forEach(seg=>{
+    const angle = (seg.value / total) * Math.PI * 2;
+    const end = start + angle;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, start + gap/2, end - gap/2);
+    ctx.strokeStyle = seg.color;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = 'butt';
+    ctx.stroke();
+    start = end;
+  });
+
+  // Punto de luz sutil en el borde interno (opcional, da profundidad)
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius - lineWidth/2 - 2, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
 }
 
 /* ========== TEMA ========== */
 document.getElementById('themeBtn').onclick = ()=>{
   state.settings.theme = state.settings.theme==='dark'?'light':'dark';
   applyTheme(); save();
+  renderStats(); // redibujar donut con nuevos colores
 };
 function applyTheme(){
   document.documentElement.setAttribute('data-theme',
@@ -909,6 +1028,7 @@ function renderAll(){
   renderStats();
 }
 renderAll();
+window.addEventListener('resize', ()=>renderStats());
 </script>
 </body>
 </html>
