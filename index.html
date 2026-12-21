@@ -62,14 +62,6 @@
   .task-form .actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
   @media(max-width:600px){.task-form{grid-template-columns:1fr}}
 
-  .schedule-hint{
-    grid-column:1/-1;font-size:12px;color:var(--muted);background:var(--bg);
-    border:1px dashed var(--border);border-radius:10px;padding:8px 10px;
-    display:none;
-  }
-  .schedule-hint.show{display:block}
-  .schedule-hint b{color:var(--accent)}
-
   /* Kanban */
   .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   @media(max-width:800px){.kanban{grid-template-columns:1fr}}
@@ -87,12 +79,13 @@
   .card .desc-toggle{background:none;border:none;color:var(--accent);padding:0;font-size:11px;margin-top:2px}
   .card .meta{display:flex;gap:6px;margin-top:6px;font-size:11px;flex-wrap:wrap;align-items:center}
   .tag{padding:2px 7px;border-radius:999px;background:rgba(124,92,255,.15);color:var(--accent)}
-  .urgency{font-weight:700}
+  .urgency{font-weight:600}
   .urgency-hoy{background:rgba(255,92,122,.18);color:var(--danger)}
   .urgency-manana{background:rgba(255,193,7,.18);color:#ffc107}
   .urgency-proximo{background:rgba(34,211,238,.18);color:var(--accent2)}
   .urgency-semana{background:rgba(124,92,255,.15);color:var(--accent)}
   .urgency-lejano{background:rgba(154,160,195,.18);color:var(--muted)}
+  .urgency-nohorario{background:rgba(154,160,195,.14);color:var(--muted)}
   .card .date-tag{color:var(--muted);font-size:11px}
   .card-actions{display:flex;gap:4px;margin-top:8px}
   .card-actions button{flex:1;padding:4px;font-size:12px;border-radius:8px;background:var(--bg)}
@@ -268,42 +261,8 @@
 </header>
 
 <main>
-  <!-- Horario semanal -->
-  <section class="panel" id="schedulePanel" style="display:none">
-    <div class="schedule-head">
-      <h2>Horario semanal</h2>
-      <div class="actions">
-        <button type="button" id="editScheduleBtn">Editar horario</button>
-        <button type="button" id="clearScheduleBtn">Limpiar</button>
-      </div>
-    </div>
-    <div id="scheduleView"></div>
-  </section>
-
-  <!-- Resumen + Doughnut -->
-  <section class="panel">
-    <h2>Resumen</h2>
-    <div class="stats">
-      <div class="stat"><b id="statTodo">0</b><span>Pendientes</span></div>
-      <div class="stat"><b id="statDoing">0</b><span>En proceso</span></div>
-      <div class="stat"><b id="statDone">0</b><span>Terminadas</span></div>
-      <div class="stat"><b id="statTotal">0</b><span>Total</span></div>
-    </div>
-
-    <div class="donut-wrap" id="donutWrap">
-      <div class="donut-canvas-box">
-        <canvas id="donutCanvas" width="180" height="180" aria-label="Distribución de tareas por estado"></canvas>
-        <div class="donut-center">
-          <span class="pct" id="donutPct">0%</span>
-          <span class="lbl" id="donutLbl">Terminadas</span>
-        </div>
-      </div>
-      <div class="donut-legend" id="donutLegend"></div>
-    </div>
-  </section>
-
-  <!-- Formulario desplegable -->
-  <section class="panel" id="taskFormPanel" style="padding-top:0;padding-bottom:0;border:none;background:transparent">
+  <!-- Formulario desplegable (oculto por defecto) -->
+  <section id="taskFormPanel" style="padding:0;border:none;background:transparent">
     <div class="task-form-panel" id="taskFormWrap">
       <div class="panel" style="border:1px solid var(--border);border-radius:var(--radius);padding:16px">
         <h2 style="font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 12px">Nueva tarea</h2>
@@ -338,26 +297,13 @@
             <textarea id="taskDesc" placeholder="Descripción (cómo hacer la tarea, pasos, materiales...)"></textarea>
           </label>
 
-          <label>Día de presentación
-            <select id="taskWeekday">
-              <option value="">— Día —</option>
-              <option>Lunes</option>
-              <option>Martes</option>
-              <option>Miércoles</option>
-              <option>Jueves</option>
-              <option>Viernes</option>
-            </select>
-          </label>
-
-          <label>Fecha (opcional)
+          <label class="full">Fecha (opcional)
             <div class="date-block">
               <input type="text" id="taskDay" inputmode="numeric" maxlength="2" placeholder="dd">
               <input type="text" id="taskMonth" inputmode="numeric" maxlength="2" placeholder="mm">
               <span class="year">/ 27</span>
             </div>
           </label>
-
-          <div class="schedule-hint" id="scheduleHint"></div>
 
           <div class="actions">
             <button type="button" id="cancelTaskBtn">Cancelar</button>
@@ -368,13 +314,47 @@
     </div>
   </section>
 
-  <!-- Kanban -->
+  <!-- 1° Horario semanal -->
+  <section class="panel" id="schedulePanel" style="display:none">
+    <div class="schedule-head">
+      <h2>Horario semanal</h2>
+      <div class="actions">
+        <button type="button" id="editScheduleBtn">Editar horario</button>
+        <button type="button" id="clearScheduleBtn">Limpiar</button>
+      </div>
+    </div>
+    <div id="scheduleView"></div>
+  </section>
+
+  <!-- 2° Tablero -->
   <section class="panel">
     <h2>Tablero de tareas</h2>
     <div class="kanban">
       <div class="col" data-status="todo"><h3>Pendiente</h3></div>
       <div class="col" data-status="doing"><h3>En proceso</h3></div>
       <div class="col" data-status="done"><h3>Terminado</h3></div>
+    </div>
+  </section>
+
+  <!-- 3° Resumen + Doughnut -->
+  <section class="panel">
+    <h2>Resumen</h2>
+    <div class="stats">
+      <div class="stat"><b id="statTodo">0</b><span>Pendientes</span></div>
+      <div class="stat"><b id="statDoing">0</b><span>En proceso</span></div>
+      <div class="stat"><b id="statDone">0</b><span>Terminadas</span></div>
+      <div class="stat"><b id="statTotal">0</b><span>Total</span></div>
+    </div>
+
+    <div class="donut-wrap" id="donutWrap">
+      <div class="donut-canvas-box">
+        <canvas id="donutCanvas" width="180" height="180" aria-label="Distribución de tareas por estado"></canvas>
+        <div class="donut-center">
+          <span class="pct" id="donutPct">0%</span>
+          <span class="lbl" id="donutLbl">Terminadas</span>
+        </div>
+      </div>
+      <div class="donut-legend" id="donutLegend"></div>
     </div>
   </section>
 </main>
@@ -429,18 +409,7 @@
           <textarea id="editDesc"></textarea>
         </label>
 
-        <label>Día de presentación
-          <select id="editWeekday">
-            <option value="">— Día —</option>
-            <option>Lunes</option>
-            <option>Martes</option>
-            <option>Miércoles</option>
-            <option>Jueves</option>
-            <option>Viernes</option>
-          </select>
-        </label>
-
-        <label>Fecha (opcional)
+        <label class="full">Fecha (opcional)
           <div class="date-block">
             <input type="text" id="editDay" inputmode="numeric" maxlength="2" placeholder="dd">
             <input type="text" id="editMonth" inputmode="numeric" maxlength="2" placeholder="mm">
@@ -448,7 +417,7 @@
           </div>
         </label>
 
-        <label>Estado / Columna
+        <label class="full">Estado / Columna
           <select id="editStatus">
             <option value="todo">Pendiente</option>
             <option value="doing">En proceso</option>
@@ -513,7 +482,7 @@ function migrateTask(t){
   if(out.description === undefined) out.description = '';
   if(out.dueDate === undefined) out.dueDate = null;
   if(out.status === undefined) out.status = 'todo';
-  if(out.priority === undefined) out.priority = 'mid'; // legacy, no se muestra
+  if(out.priority === undefined) out.priority = 'mid'; // legacy
   if(out.createdAt === undefined) out.createdAt = Date.now();
   if(out.completedAt === undefined) out.completedAt = null;
   return out;
@@ -547,58 +516,57 @@ function validateDate(dayStr, monthStr){
   return {ok:true, day, month};
 }
 
-/* ========== PROXIMIDAD / ORDEN AUTOMÁTICO ========== */
+/* ========== PRÓXIMO DÍA SEGÚN HORARIO ========== */
 /**
- * Devuelve el índice del día actual en la semana escolar (L=0..V=4).
- * Sábado (6) y Domingo (0) → -1 (antes del Lunes).
+ * Día actual como índice escolar: L=0..V=4. Sáb/Dom → -1.
  */
 function todayLocalIdx(){
-  const jsDay = new Date().getDay(); // 0=Dom,1=Lun,...,6=Sáb
+  const jsDay = new Date().getDay(); // 0=Dom,1=Lun,...6=Sáb
   if(jsDay === 0 || jsDay === 6) return -1;
-  return jsDay - 1; // Lunes=0 ... Viernes=4
+  return jsDay - 1;
 }
 
 /**
- * Rank cíclico de proximidad: cuántos días faltan (0..4) para el día de la tarea.
- * Si hoy es Sáb/Dom, Lunes=0, Martes=1, ..., Viernes=4.
+ * Devuelve array de índices de día en orden de búsqueda cíclica desde hoy.
+ * - L–V: [hoy+1, hoy+2, ..., hoy+5] mod 5 (incluye el propio día al final)
+ * - Sáb/Dom: [0,1,2,3,4]
  */
-function proximityRank(weekday){
-  const target = DAYS.indexOf(weekday);
-  if(target < 0) return 99; // sin día → al final
+function searchOrder(){
   const today = todayLocalIdx();
-  if(today === -1) return target; // fin de semana: Lunes primero
-  let diff = target - today;
-  if(diff < 0) diff += 5; // cíclico
-  return diff;
-}
-
-function urgencyInfo(rank){
-  if(rank === 0) return { label:'Hoy',      cls:'urgency-hoy' };
-  if(rank === 1) return { label:'Mañana',   cls:'urgency-manana' };
-  if(rank === 2) return { label:'Próximo',  cls:'urgency-proximo' };
-  if(rank === 3) return { label:'Esta semana', cls:'urgency-semana' };
-  if(rank >= 4 && rank < 99) return { label:'Lejano', cls:'urgency-lejano' };
-  return { label:'Sin día', cls:'urgency-lejano' };
+  if(today === -1) return [0,1,2,3,4];
+  const out = [];
+  for(let i=1;i<=5;i++) out.push((today + i) % 5);
+  return out;
 }
 
 /**
- * Periodo más temprano (1..7) en que aparece la materia ese día según el horario.
- * Infinity si no está o no hay horario.
+ * Dado el subject, busca en state.schedule el próximo (día, periodo).
+ * Devuelve { found, dayName, dayIdx, period, rank } donde rank=0 es el más próximo.
+ * Si no hay horario o la materia no está, found=false, rank=99.
  */
-function subjectPeriod(day, subject){
-  if(!state.schedule || !day || !subject) return Infinity;
-  const s = state.schedule[day];
-  if(!s) return Infinity;
-  let best = Infinity;
-  for(const p of PERIODS){
-    if(s[p] === subject && p < best) best = p;
+function nextClassForSubject(subject){
+  if(!state.schedule || !subject){
+    return { found:false, dayName:'', dayIdx:-1, period:99, rank:99 };
   }
-  return best;
+  const s = state.schedule;
+  const order = searchOrder();
+  for(let rank=0; rank<order.length; rank++){
+    const dayIdx = order[rank];
+    const dayName = DAYS[dayIdx];
+    const dayMap = s[dayName];
+    if(!dayMap) continue;
+    // Buscar periodo más temprano en ese día
+    let bestP = Infinity;
+    for(const p of PERIODS){
+      if(dayMap[p] === subject && p < bestP) bestP = p;
+    }
+    if(bestP !== Infinity){
+      return { found:true, dayName, dayIdx, period:bestP, rank };
+    }
+  }
+  return { found:false, dayName:'', dayIdx:-1, period:99, rank:99 };
 }
 
-/**
- * Fecha opcional como timestamp (año 27 → 2027). Infinity si no hay fecha.
- */
 function dueTimestamp(task){
   if(!task.dueDate) return Infinity;
   const { day, month, year } = task.dueDate;
@@ -608,28 +576,31 @@ function dueTimestamp(task){
 }
 
 /**
- * Ordena un array de tareas por:
- * 1) proximidad del día (rank)
- * 2) periodo en horario (1→7) para ese día/materia
+ * Ordena tareas por:
+ * 1) próximo día según horario (rank 0..4, o 99 sin horario)
+ * 2) periodo más temprano ese día (1..7)
  * 3) fecha opcional más próxima
  * 4) createdAt
  */
 function sortTasks(tasks){
   return [...tasks].sort((a,b)=>{
-    const ra = proximityRank(a.dueDate && a.dueDate.weekday);
-    const rb = proximityRank(b.dueDate && b.dueDate.weekday);
-    if(ra !== rb) return ra - rb;
-
-    const pa = subjectPeriod(a.dueDate && a.dueDate.weekday, a.subject);
-    const pb = subjectPeriod(b.dueDate && b.dueDate.weekday, b.subject);
-    if(pa !== pb) return pa - pb;
-
-    const fa = dueTimestamp(a);
-    const fb = dueTimestamp(b);
+    const na = nextClassForSubject(a.subject);
+    const nb = nextClassForSubject(b.subject);
+    if(na.rank !== nb.rank) return na.rank - nb.rank;
+    if(na.period !== nb.period) return na.period - nb.period;
+    const fa = dueTimestamp(a), fb = dueTimestamp(b);
     if(fa !== fb) return fa - fb;
-
     return (a.createdAt||0) - (b.createdAt||0);
   });
+}
+
+/* Etiqueta de urgencia/estado según próximo día */
+function nextClassLabel(subject){
+  const n = nextClassForSubject(subject);
+  if(!n.found) return { text:'Sin horario', cls:'urgency-nohorario' };
+  const periodLbl = `${n.period}° periodo`;
+  const prefix = n.rank === 0 ? 'Próx' : (n.rank === 1 ? 'Próx' : 'Próx');
+  return { text:`${prefix}: ${n.dayName} · ${periodLbl}`, cls: n.rank===0 ? 'urgency-hoy' : (n.rank===1 ? 'urgency-manana' : 'urgency-proximo') };
 }
 
 /* ========== HORARIO SEMANAL ========== */
@@ -757,7 +728,6 @@ scheduleSaveBtn.addEventListener('click', ()=>{
   save();
   closeScheduleModal();
   renderScheduleView();
-  updateScheduleHint();
   renderTasks(); // reordenar con nuevo horario
   showToast(editorMode==='onboarding'?'Horario guardado':'Horario actualizado', '📅');
 });
@@ -767,29 +737,10 @@ document.getElementById('clearScheduleBtn').addEventListener('click', ()=>{
   if(!state.schedule) return;
   if(confirm('¿Limpiar todo el horario semanal? Esta acción no se puede deshacer.')){
     state.schedule = null; save();
-    renderScheduleView(); updateScheduleHint(); renderTasks();
+    renderScheduleView(); renderTasks();
     showToast('Horario limpiado', '🧹');
   }
 });
-
-/* ---------- Sugerencia en el formulario ---------- */
-const taskWeekday = document.getElementById('taskWeekday');
-const scheduleHint = document.getElementById('scheduleHint');
-function updateScheduleHint(){
-  const day = taskWeekday.value;
-  if(!day || !state.schedule){
-    scheduleHint.classList.remove('show'); scheduleHint.innerHTML=''; return;
-  }
-  const s = ensureScheduleShape(state.schedule);
-  const subjects = PERIODS.map(p=>s[day][p]).filter(Boolean);
-  const unique = [...new Set(subjects)];
-  if(unique.length === 0){
-    scheduleHint.classList.remove('show'); scheduleHint.innerHTML=''; return;
-  }
-  scheduleHint.innerHTML = `📅 Ese día tienes: <b>${unique.map(escapeHtml).join(', ')}</b>`;
-  scheduleHint.classList.add('show');
-}
-taskWeekday.addEventListener('change', updateScheduleHint);
 
 /* ========== PANEL DEL FORMULARIO ========== */
 const addTaskToggle = document.getElementById('addTaskToggle');
@@ -814,7 +765,6 @@ cancelTaskBtn.addEventListener('click', ()=>{
   document.getElementById('taskForm').reset();
   document.getElementById('customSubjectLabel').style.display='none';
   document.getElementById('taskCustomSubject').value='';
-  updateScheduleHint();
 });
 
 /* ========== FORMULARIO NUEVA TAREA ========== */
@@ -848,25 +798,21 @@ taskForm.addEventListener('submit', e=>{
   const title = document.getElementById('taskTitle').value.trim();
   if(!title){ showToast('Falta el nombre de la tarea', '⚠️'); return; }
 
-  // 3) Día
-  const weekday = taskWeekday.value;
-  if(!weekday){ showToast('Selecciona el día de presentación', '⚠️'); return; }
-
-  // 4) Descripción
+  // 3) Descripción
   const desc = document.getElementById('taskDesc').value.trim();
   if(!desc){ showToast('Añade una descripción', '⚠️'); return; }
 
-  // Fecha opcional: si se rellena algo, exigir día y mes válidos
+  // Fecha opcional
   const dayStr = document.getElementById('taskDay').value.trim();
   const monthStr = document.getElementById('taskMonth').value.trim();
-  let dueDate = { weekday, day:null, month:null, year:27 };
+  let dueDate = null;
   if(dayStr || monthStr){
     if(!dayStr || !monthStr){
       showToast('Completa día y mes de la fecha (o déjala vacía)', '⚠️'); return;
     }
     const v = validateDate(dayStr, monthStr);
     if(!v.ok){ showToast(v.msg, '⚠️'); return; }
-    dueDate = { weekday, day:v.day, month:v.month, year:27 };
+    dueDate = { day:v.day, month:v.month, year:27 };
   }
 
   state.tasks.push({
@@ -884,7 +830,6 @@ taskForm.addEventListener('submit', e=>{
   subjectSelect.value = '';
   customSubjectLabel.style.display = 'none';
   customSubjectInput.value = '';
-  updateScheduleHint();
   closeTaskForm();
   save();
   renderAll();
@@ -983,7 +928,6 @@ function renderTasks(){
     c.querySelectorAll('.card').forEach(x=>x.remove());
   });
 
-  // Agrupar por estado y ordenar cada grupo
   const byStatus = { todo:[], doing:[], done:[] };
   state.tasks.forEach(t=>{ (byStatus[t.status]||byStatus.todo).push(t); });
 
@@ -999,11 +943,9 @@ function renderTasks(){
       card.setAttribute('aria-label', `Tarea ${t.title}`);
 
       const idx = STATUSES.indexOf(t.status);
-      const weekday = t.dueDate && t.dueDate.weekday;
-      const rank = proximityRank(weekday);
-      const urg = urgencyInfo(rank);
+      const nxt = nextClassLabel(t.subject);
       const dateLabel = t.dueDate
-        ? `${weekday}${t.dueDate.day ? ' · '+String(t.dueDate.day).padStart(2,'0')+'/'+String(t.dueDate.month).padStart(2,'0')+'/'+t.dueDate.year : ''}`
+        ? `${String(t.dueDate.day).padStart(2,'0')}/${String(t.dueDate.month).padStart(2,'0')}/${t.dueDate.year}`
         : '';
       const descHtml = t.description
         ? `<div class="desc" data-desc>${escapeHtml(t.description)}</div>
@@ -1022,7 +964,7 @@ function renderTasks(){
         ${descHtml}
         <div class="meta">
           <span class="tag">${escapeHtml(t.subject||'Sin materia')}</span>
-          <span class="tag urgency ${urg.cls}">${urg.label}</span>
+          <span class="tag urgency ${nxt.cls}">${escapeHtml(nxt.text)}</span>
           ${dateLabel ? `<span class="date-tag">📅 ${escapeHtml(dateLabel)}</span>` : ''}
         </div>
         <div class="card-actions">
@@ -1135,12 +1077,10 @@ function openEditModal(id){
     editSubject.value=''; editCustomLabel.style.display='none'; editCustomInput.value='';
   }
 
-  if(t.dueDate){
-    document.getElementById('editWeekday').value = t.dueDate.weekday || '';
-    document.getElementById('editDay').value = t.dueDate.day ? String(t.dueDate.day).padStart(2,'0') : '';
-    document.getElementById('editMonth').value = t.dueDate.month ? String(t.dueDate.month).padStart(2,'0') : '';
+  if(t.dueDate && t.dueDate.day && t.dueDate.month){
+    document.getElementById('editDay').value = String(t.dueDate.day).padStart(2,'0');
+    document.getElementById('editMonth').value = String(t.dueDate.month).padStart(2,'0');
   } else {
-    document.getElementById('editWeekday').value='';
     document.getElementById('editDay').value='';
     document.getElementById('editMonth').value='';
   }
@@ -1168,16 +1108,14 @@ editForm.addEventListener('submit', e=>{
   const title = document.getElementById('editTitleInput').value.trim();
   if(!title){ showToast('Falta el nombre de la tarea', '⚠️'); return; }
 
-  const weekday = document.getElementById('editWeekday').value || null;
   const dayStr = document.getElementById('editDay').value.trim();
   const monthStr = document.getElementById('editMonth').value.trim();
-  let dueDate = weekday ? { weekday, day:null, month:null, year:27 } : null;
+  let dueDate = null;
   if(dayStr || monthStr){
-    if(!weekday){ showToast('Selecciona el día si pones fecha', '⚠️'); return; }
     if(!dayStr || !monthStr){ showToast('Completa día y mes (o deja la fecha vacía)', '⚠️'); return; }
     const v = validateDate(dayStr, monthStr);
     if(!v.ok){ showToast(v.msg, '⚠️'); return; }
-    dueDate = { weekday, day:v.day, month:v.month, year:27 };
+    dueDate = { day:v.day, month:v.month, year:27 };
   }
 
   t.title = title;
@@ -1319,7 +1257,6 @@ function applyTheme(){
 function renderAll(){
   applyTheme();
   renderScheduleView();
-  updateScheduleHint();
   renderTasks();
   renderStats();
 }
