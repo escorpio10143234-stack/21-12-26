@@ -55,6 +55,15 @@
   .task-form .actions{grid-column:1/-1;display:flex;justify-content:flex-end}
   @media(max-width:600px){.task-form{grid-template-columns:1fr}}
 
+  /* Aviso de sugerencia de horario en el formulario */
+  .schedule-hint{
+    grid-column:1/-1;font-size:12px;color:var(--muted);background:var(--bg);
+    border:1px dashed var(--border);border-radius:10px;padding:8px 10px;
+    display:none;
+  }
+  .schedule-hint.show{display:block}
+  .schedule-hint b{color:var(--accent)}
+
   /* Kanban */
   .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   @media(max-width:800px){.kanban{grid-template-columns:1fr}}
@@ -121,7 +130,56 @@
     .donut-legend{width:100%}
   }
 
-  /* Modales */
+  /* ===== Horario semanal ===== */
+  .schedule-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .schedule-head h2{margin:0}
+  .schedule-head .actions{display:flex;gap:6px}
+  .schedule-head .actions button{font-size:12px;padding:6px 10px}
+  .schedule-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+  .schedule-table th, .schedule-table td{
+    border:1px solid var(--border);padding:8px 6px;text-align:center;vertical-align:middle;
+  }
+  .schedule-table th{background:var(--bg);color:var(--muted);font-weight:600;font-size:12px;
+                     text-transform:uppercase;letter-spacing:.6px}
+  .schedule-table td.period{background:var(--bg);color:var(--muted);font-weight:700;width:52px}
+  .schedule-table td.subject{color:var(--text);min-height:36px;height:36px;word-break:break-word}
+  .schedule-table td.subject.empty{color:var(--muted);font-style:italic;font-size:12px}
+  .schedule-table tr.recess td{
+    background:rgba(124,92,255,.08);color:var(--muted);font-style:italic;font-size:12px;
+    letter-spacing:.8px;text-transform:uppercase;padding:5px;
+  }
+  [data-theme="light"] .schedule-table tr.recess td{background:rgba(91,61,245,.06)}
+
+  /* Editor del horario (onboarding / editar) */
+  .schedule-editor{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+  .schedule-editor th, .schedule-editor td{
+    border:1px solid var(--border);padding:4px;text-align:center;vertical-align:middle;
+  }
+  .schedule-editor th{background:var(--bg);color:var(--muted);font-weight:600;font-size:11px;
+                      text-transform:uppercase;letter-spacing:.5px;padding:6px 4px}
+  .schedule-editor td.period{background:var(--bg);color:var(--muted);font-weight:700;width:42px}
+  .schedule-editor select{font-size:12px;padding:6px 8px;padding-right:24px;border-radius:8px}
+  .schedule-editor .custom-input{
+    margin-top:4px;font-size:11px;padding:4px 6px;border-radius:6px;display:none;
+  }
+  .schedule-editor .custom-input.show{display:block}
+  .schedule-editor tr.recess td{
+    background:rgba(124,92,255,.08);color:var(--muted);font-style:italic;font-size:11px;
+    letter-spacing:.6px;text-transform:uppercase;padding:4px;
+  }
+  [data-theme="light"] .schedule-editor tr.recess td{background:rgba(91,61,245,.06)}
+  .editor-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+  /* Modal / onboarding del horario */
+  .schedule-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;
+                           align-items:flex-start;justify-content:center;z-index:150;padding:20px;overflow:auto}
+  .schedule-modal-backdrop.open{display:flex}
+  .schedule-modal{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+                  width:100%;max-width:980px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .schedule-modal h3{margin:0 0 4px;font-size:16px}
+  .schedule-modal .subtitle{color:var(--muted);font-size:12px;margin:0 0 14px}
+
+  /* Modales generales */
   .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;
                   align-items:center;justify-content:center;z-index:50;padding:16px}
   .modal-backdrop.open{display:flex}
@@ -167,27 +225,15 @@
     pointer-events:none;
     animation:sheen 4.5s ease-in-out infinite;
   }
-  @keyframes sheen{
-    0%,100%{transform:translateX(-30%)}
-    50%{transform:translateX(30%)}
-  }
-  .glass-confirm .gc-msg{
-    position:relative;z-index:1;font-size:14px;font-weight:600;line-height:1.35;
-    margin:0 0 12px;letter-spacing:.2px;
-  }
-  .glass-confirm .gc-actions{
-    position:relative;z-index:1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;
-  }
+  @keyframes sheen{0%,100%{transform:translateX(-30%)}50%{transform:translateX(30%)}}
+  .glass-confirm .gc-msg{position:relative;z-index:1;font-size:14px;font-weight:600;line-height:1.35;margin:0 0 12px;letter-spacing:.2px}
+  .glass-confirm .gc-actions{position:relative;z-index:1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   .glass-confirm .gc-actions button{
-    background:rgba(255,255,255,.08);
-    border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
     color:#f2f4ff;font-size:13px;padding:8px 12px;border-radius:12px;
-    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    transition:.15s;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:.15s;
   }
-  .glass-confirm .gc-actions button:hover{
-    background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);
-  }
+  .glass-confirm .gc-actions button:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3)}
   .glass-confirm .gc-actions button.gc-confirm{
     background:linear-gradient(135deg, rgba(124,92,255,.9), rgba(34,211,238,.85));
     border-color:rgba(255,255,255,.25);color:#fff;font-weight:600;
@@ -195,9 +241,7 @@
   .glass-confirm .gc-actions button.gc-confirm:hover{filter:brightness(1.1)}
   .glass-confirm .gc-actions button.gc-cancel{color:#ffd7de}
   [data-theme="light"] .glass-confirm{
-    background:rgba(255,255,255,.55);
-    border-color:rgba(0,0,0,.08);
-    color:#1a1d2e;
+    background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.08);color:#1a1d2e;
     box-shadow:0 18px 50px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.6);
   }
   [data-theme="light"] .glass-confirm .gc-actions button{
@@ -214,6 +258,18 @@
 </header>
 
 <main>
+  <!-- Horario semanal (arriba de los gráficos) -->
+  <section class="panel" id="schedulePanel" style="display:none">
+    <div class="schedule-head">
+      <h2>Horario semanal</h2>
+      <div class="actions">
+        <button type="button" id="editScheduleBtn">Editar horario</button>
+        <button type="button" id="clearScheduleBtn">Limpiar</button>
+      </div>
+    </div>
+    <div id="scheduleView"></div>
+  </section>
+
   <!-- Resumen + Doughnut -->
   <section class="panel">
     <h2>Resumen</h2>
@@ -296,6 +352,8 @@
         </select>
       </label>
 
+      <div class="schedule-hint" id="scheduleHint"></div>
+
       <div class="actions">
         <button type="submit" class="primary">+ Añadir</button>
       </div>
@@ -312,7 +370,20 @@
   </section>
 </main>
 
-<!-- Modal editar -->
+<!-- Modal/Onboarding Horario -->
+<div class="schedule-modal-backdrop" id="scheduleModal">
+  <div class="schedule-modal" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+    <h3 id="scheduleModalTitle">Horario semanal</h3>
+    <p class="subtitle" id="scheduleModalSubtitle">Configura tus materias por día. Puedes editarlo después.</p>
+    <div id="scheduleEditorWrap"></div>
+    <div class="editor-actions">
+      <button type="button" id="scheduleCancelBtn" style="display:none">Cancelar</button>
+      <button type="button" class="primary" id="scheduleSaveBtn">Listo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal editar tarea -->
 <div class="modal-backdrop" id="editModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
     <h3 id="editTitle">Editar tarea</h3>
@@ -418,7 +489,7 @@
 <script>
 /* ========== ESTADO ========== */
 const KEY = 'studyhub:v1';
-const DEFAULT = { tasks: [], settings: { theme:'dark' } };
+const DEFAULT = { tasks: [], settings: { theme:'dark' }, schedule: null };
 let state = load();
 
 function load(){
@@ -427,6 +498,7 @@ function load(){
     const merged = {...DEFAULT, ...raw};
     merged.settings = {...DEFAULT.settings, ...(raw.settings||{})};
     merged.tasks = (merged.tasks||[]).map(migrateTask);
+    if(merged.schedule === undefined) merged.schedule = null;
     delete merged.sessions;
     return merged;
   }catch{ return structuredClone(DEFAULT); }
@@ -445,6 +517,13 @@ function migrateTask(t){
   if(out.completedAt === undefined) out.completedAt = null;
   return out;
 }
+
+/* ========== CONSTANTES HORARIO ========== */
+const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
+const PERIODS = [1,2,3,4,5,6,7];
+const RECESS_AFTER = [2,4]; // franja de recreo tras estos periodos
+const SUBJECT_OPTIONS = ['Matemáticas','Literatura','C. Sociales','Biología','Física','Química',
+  'E. Física','Inglés','Filosofía','Música','A. Plásticas','Valores'];
 
 /* ========== TOASTS ========== */
 const toastContainer = document.getElementById('toastContainer');
@@ -466,6 +545,206 @@ function validateDate(dayStr, monthStr){
   if(isNaN(month) || month<1 || month>12) return {ok:false, msg:'Mes inválido (1-12)'};
   return {ok:true, day, month};
 }
+
+/* ========== HORARIO SEMANAL ========== */
+const schedulePanel = document.getElementById('schedulePanel');
+const scheduleView = document.getElementById('scheduleView');
+const scheduleModal = document.getElementById('scheduleModal');
+const scheduleEditorWrap = document.getElementById('scheduleEditorWrap');
+const scheduleSaveBtn = document.getElementById('scheduleSaveBtn');
+const scheduleCancelBtn = document.getElementById('scheduleCancelBtn');
+const scheduleModalTitle = document.getElementById('scheduleModalTitle');
+const scheduleModalSubtitle = document.getElementById('scheduleModalSubtitle');
+let editorMode = 'onboarding'; // 'onboarding' | 'edit'
+let editorDraft = null;         // { Lunes: {1:'',...}, ... }
+
+function emptySchedule(){
+  const s = {};
+  DAYS.forEach(d=>{
+    s[d] = {};
+    PERIODS.forEach(p=>s[d][p] = '');
+  });
+  return s;
+}
+function ensureScheduleShape(s){
+  const out = {};
+  DAYS.forEach(d=>{
+    out[d] = {};
+    PERIODS.forEach(p=>{
+      out[d][p] = (s && s[d] && s[d][p]) ? s[d][p] : '';
+    });
+  });
+  return out;
+}
+
+/* ---------- Render limpio (vista guardada) ---------- */
+function renderScheduleView(){
+  if(!state.schedule){
+    schedulePanel.style.display = 'none';
+    return;
+  }
+  schedulePanel.style.display = '';
+  const s = ensureScheduleShape(state.schedule);
+  let html = '<table class="schedule-table"><thead><tr><th>Periodo</th>';
+  DAYS.forEach(d=> html += `<th>${d}</th>`);
+  html += '</tr></thead><tbody>';
+
+  PERIODS.forEach(p=>{
+    html += `<tr><td class="period">${p}</td>`;
+    DAYS.forEach(d=>{
+      const val = s[d][p] || '';
+      html += `<td class="subject ${val?'':'empty'}">${val ? escapeHtml(val) : '—'}</td>`;
+    });
+    html += '</tr>';
+    if(RECESS_AFTER.includes(p)){
+      html += `<tr class="recess"><td colspan="${DAYS.length+1}">Recreo</td></tr>`;
+    }
+  });
+  html += '</tbody></table>';
+  scheduleView.innerHTML = html;
+}
+
+/* ---------- Editor (onboarding / editar) ---------- */
+function openScheduleEditor(mode){
+  editorMode = mode;
+  // Draft: si edita, parte del guardado; si onboarding, vacío
+  editorDraft = (mode==='edit' && state.schedule)
+    ? ensureScheduleShape(state.schedule)
+    : emptySchedule();
+
+  scheduleModalTitle.textContent = mode==='onboarding' ? 'Horario semanal' : 'Editar horario';
+  scheduleModalSubtitle.textContent = mode==='onboarding'
+    ? 'Configura tus materias por día. Puedes editarlo después.'
+    : 'Actualiza tus materias y pulsa Listo para guardar.';
+  scheduleCancelBtn.style.display = mode==='edit' ? '' : 'none';
+
+  renderScheduleEditor();
+  scheduleModal.classList.add('open');
+}
+function closeScheduleModal(){
+  scheduleModal.classList.remove('open');
+  editorDraft = null;
+}
+scheduleCancelBtn.addEventListener('click', closeScheduleModal);
+
+function renderScheduleEditor(){
+  let html = '<table class="schedule-editor"><thead><tr><th>#</th>';
+  DAYS.forEach(d=> html += `<th>${d}</th>`);
+  html += '</tr></thead><tbody>';
+
+  PERIODS.forEach(p=>{
+    html += `<tr><td class="period">${p}</td>`;
+    DAYS.forEach(d=>{
+      const val = editorDraft[d][p] || '';
+      const isCustom = val && !SUBJECT_OPTIONS.includes(val);
+      const selectVal = isCustom ? '__custom__' : (val || '');
+      const customVal = isCustom ? val : '';
+
+      const options = [
+        `<option value="">— Selecciona —</option>`,
+        ...SUBJECT_OPTIONS.map(o=>`<option ${selectVal===o?'selected':''}>${o}</option>`),
+        `<option value="__custom__" ${selectVal==='__custom__'?'selected':''}>Personalizado</option>`
+      ].join('');
+
+      html += `<td>
+        <select data-day="${d}" data-period="${p}">${options}</select>
+        <input type="text" class="custom-input ${isCustom?'show':''}"
+               data-custom-day="${d}" data-custom-period="${p}"
+               placeholder="Escribe materia" value="${escapeHtml(customVal)}">
+      </td>`;
+    });
+    html += '</tr>';
+    if(RECESS_AFTER.includes(p)){
+      html += `<tr class="recess"><td colspan="${DAYS.length+1}">Recreo</td></tr>`;
+    }
+  });
+  html += '</tbody></table>';
+  scheduleEditorWrap.innerHTML = html;
+
+  // Eventos
+  scheduleEditorWrap.querySelectorAll('select[data-day]').forEach(sel=>{
+    sel.addEventListener('change', ()=>{
+      const d = sel.dataset.day, p = sel.dataset.period;
+      const customInput = scheduleEditorWrap.querySelector(
+        `input[data-custom-day="${d}"][data-custom-period="${p}"]`);
+      if(sel.value === '__custom__'){
+        customInput.classList.add('show');
+        customInput.focus();
+        editorDraft[d][p] = customInput.value.trim();
+      } else {
+        customInput.classList.remove('show');
+        customInput.value = '';
+        editorDraft[d][p] = sel.value;
+      }
+    });
+  });
+  scheduleEditorWrap.querySelectorAll('input[data-custom-day]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const d = inp.dataset.customDay, p = inp.dataset.customPeriod;
+      editorDraft[d][p] = inp.value.trim();
+    });
+  });
+}
+
+scheduleSaveBtn.addEventListener('click', ()=>{
+  // Normalizar: si un select está en __custom__, tomar el input
+  scheduleEditorWrap.querySelectorAll('select[data-day]').forEach(sel=>{
+    const d = sel.dataset.day, p = sel.dataset.period;
+    if(sel.value === '__custom__'){
+      const inp = scheduleEditorWrap.querySelector(
+        `input[data-custom-day="${d}"][data-custom-period="${p}"]`);
+      editorDraft[d][p] = inp ? inp.value.trim() : '';
+    } else {
+      editorDraft[d][p] = sel.value;
+    }
+  });
+
+  state.schedule = ensureScheduleShape(editorDraft);
+  save();
+  closeScheduleModal();
+  renderScheduleView();
+  updateScheduleHint();
+  showToast(editorMode==='onboarding' ? 'Horario guardado' : 'Horario actualizado', '📅');
+});
+
+document.getElementById('editScheduleBtn').addEventListener('click', ()=>{
+  openScheduleEditor('edit');
+});
+document.getElementById('clearScheduleBtn').addEventListener('click', ()=>{
+  if(!state.schedule) return;
+  if(confirm('¿Limpiar todo el horario semanal? Esta acción no se puede deshacer.')){
+    state.schedule = null;
+    save();
+    renderScheduleView();
+    updateScheduleHint();
+    showToast('Horario limpiado', '🧹');
+  }
+});
+
+/* ---------- Sugerencia en el formulario de nueva tarea ---------- */
+const taskWeekday = document.getElementById('taskWeekday');
+const scheduleHint = document.getElementById('scheduleHint');
+
+function updateScheduleHint(){
+  const day = taskWeekday.value;
+  if(!day || !state.schedule){
+    scheduleHint.classList.remove('show');
+    scheduleHint.innerHTML = '';
+    return;
+  }
+  const s = ensureScheduleShape(state.schedule);
+  const subjects = PERIODS.map(p=>s[day][p]).filter(Boolean);
+  // Deduplicar manteniendo orden
+  const unique = [...new Set(subjects)];
+  if(unique.length === 0){
+    scheduleHint.classList.remove('show');
+    scheduleHint.innerHTML = '';
+    return;
+  }
+  scheduleHint.innerHTML = `📅 Ese día tienes: <b>${unique.map(escapeHtml).join(', ')}</b>`;
+  scheduleHint.classList.add('show');
+}
+taskWeekday.addEventListener('change', updateScheduleHint);
 
 /* ========== FORMULARIO NUEVA TAREA ========== */
 const taskForm = document.getElementById('taskForm');
@@ -495,7 +774,7 @@ taskForm.addEventListener('submit', e=>{
   }
   if(!subject){ showToast('Selecciona una materia', '⚠️'); return; }
 
-  const weekday = document.getElementById('taskWeekday').value || null;
+  const weekday = taskWeekday.value || null;
   const dayStr = document.getElementById('taskDay').value.trim();
   const monthStr = document.getElementById('taskMonth').value.trim();
   let dueDate = null;
@@ -524,6 +803,7 @@ taskForm.addEventListener('submit', e=>{
   subjectSelect.value = '';
   customSubjectLabel.style.display = 'none';
   customSubjectInput.value = '';
+  updateScheduleHint();
   save();
   renderAll();
   showToast('Tarea añadida', '✅');
@@ -537,18 +817,12 @@ const gcCancel = document.getElementById('gcCancel');
 let pendingMove = null;
 
 const CONFIRM_RULES = {
-  'todo->doing': {
-    msg: '¿Seguro que tu tarea está en progreso?',
-    cancelLabel: 'No está en proceso'
-  },
-  'doing->done': {
-    msg: '¿Seguro que ya terminaste esta tarea?',
-    cancelLabel: 'No está terminada'
-  }
+  'todo->doing': { msg:'¿Seguro que tu tarea está en progreso?', cancelLabel:'No está en proceso' },
+  'doing->done': { msg:'¿Seguro que ya terminaste esta tarea?', cancelLabel:'No está terminada' }
 };
 
 function openGlassConfirm({ message, cancelLabel, onConfirm, onCancel }){
-  if(pendingMove){ closeGlassConfirm(true); }
+  if(pendingMove) closeGlassConfirm(true);
   gcMsg.textContent = message;
   gcCancel.textContent = cancelLabel || 'Cancelar';
   gcOk.textContent = 'Estoy seguro';
@@ -557,7 +831,6 @@ function openGlassConfirm({ message, cancelLabel, onConfirm, onCancel }){
   pendingMove = { onConfirm, onCancel };
   setTimeout(()=>gcOk.focus(), 50);
 }
-
 function closeGlassConfirm(cancelled){
   if(!pendingMove) return;
   const pm = pendingMove;
@@ -566,7 +839,6 @@ function closeGlassConfirm(cancelled){
   glassConfirm.setAttribute('aria-hidden','true');
   if(cancelled && typeof pm.onCancel === 'function') pm.onCancel();
 }
-
 gcOk.addEventListener('click', ()=>{
   if(!pendingMove) return;
   const pm = pendingMove;
@@ -588,12 +860,9 @@ function requestMove(taskId, toCol, opts = {}){
   if(!t) return;
   const fromCol = t.status;
   if(fromCol === toCol) return;
-
   if(pendingMove) closeGlassConfirm(true);
-
   const key = `${fromCol}->${toCol}`;
   const rule = CONFIRM_RULES[key];
-
   if(rule){
     openGlassConfirm({
       message: rule.msg,
@@ -611,7 +880,6 @@ function requestMove(taskId, toCol, opts = {}){
     applyMove(taskId, fromCol, toCol, opts);
   }
 }
-
 function applyMove(taskId, fromCol, toCol, opts){
   const t = state.tasks.find(x=>x.id===taskId);
   if(!t) return;
@@ -681,7 +949,6 @@ function renderTasks(){
         toggle.textContent = expanded ? 'ver menos' : 'ver más';
       });
     }
-
     const menuBtn = card.querySelector('[data-menu-btn]');
     const menu = card.querySelector('[data-menu]');
     menuBtn.addEventListener('click', e=>{
@@ -691,21 +958,15 @@ function renderTasks(){
       menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     menu.querySelector('[data-action="edit"]').addEventListener('click', e=>{
-      e.stopPropagation();
-      closeAllMenus();
-      openEditModal(t.id);
+      e.stopPropagation(); closeAllMenus(); openEditModal(t.id);
     });
     menu.querySelector('[data-action="delete"]').addEventListener('click', e=>{
-      e.stopPropagation();
-      closeAllMenus();
-      openDeleteModal(t.id);
+      e.stopPropagation(); closeAllMenus(); openDeleteModal(t.id);
     });
-
     card.addEventListener('dragstart', e=>{
       e.dataTransfer.setData('text/plain', t.id);
       e.dataTransfer.effectAllowed = 'move';
     });
-
     card.querySelectorAll('[data-move]').forEach(btn=>{
       btn.addEventListener('click', e=>{
         e.stopPropagation();
@@ -715,19 +976,10 @@ function renderTasks(){
         requestMove(t.id, STATUSES[next], { focusAfter:true });
       });
     });
-
     card.addEventListener('keydown', e=>{
       if(e.target !== card) return;
-      if(e.key==='ArrowLeft'){
-        e.preventDefault();
-        const next = idx - 1;
-        if(next >= 0) requestMove(t.id, STATUSES[next], { focusAfter:true });
-      }
-      if(e.key==='ArrowRight'){
-        e.preventDefault();
-        const next = idx + 1;
-        if(next < STATUSES.length) requestMove(t.id, STATUSES[next], { focusAfter:true });
-      }
+      if(e.key==='ArrowLeft'){ e.preventDefault(); const n=idx-1; if(n>=0) requestMove(t.id, STATUSES[n], { focusAfter:true }); }
+      if(e.key==='ArrowRight'){ e.preventDefault(); const n=idx+1; if(n<STATUSES.length) requestMove(t.id, STATUSES[n], { focusAfter:true }); }
     });
     col.appendChild(card);
   });
@@ -757,7 +1009,7 @@ document.querySelectorAll('.col').forEach(col=>{
   });
 });
 
-/* ========== MODAL EDITAR ========== */
+/* ========== MODAL EDITAR TAREA ========== */
 const editModal = document.getElementById('editModal');
 const editForm = document.getElementById('editForm');
 const editSubject = document.getElementById('editSubject');
@@ -775,9 +1027,6 @@ editSubject.addEventListener('change', ()=>{
     editCustomInput.value = '';
   }
 });
-
-const SUBJECT_OPTIONS = ['Matemáticas','Literatura','C. Sociales','Biología','Física','Química',
-  'E. Física','Inglés','Filosofía','Música','A. Plásticas','Valores'];
 
 function openEditModal(id){
   const t = state.tasks.find(x=>x.id===id);
@@ -876,22 +1125,14 @@ const deleteCancel = document.getElementById('deleteCancel');
 const deleteConfirm = document.getElementById('deleteConfirm');
 let deletingId = null;
 
-function openDeleteModal(id){
-  deletingId = id;
-  deleteModal.classList.add('open');
-}
-function closeDeleteModal(){
-  deleteModal.classList.remove('open');
-  deletingId = null;
-}
+function openDeleteModal(id){ deletingId = id; deleteModal.classList.add('open'); }
+function closeDeleteModal(){ deleteModal.classList.remove('open'); deletingId = null; }
 deleteCancel.addEventListener('click', closeDeleteModal);
 deleteModal.addEventListener('click', e=>{ if(e.target===deleteModal) closeDeleteModal(); });
 deleteConfirm.addEventListener('click', ()=>{
   if(!deletingId) return;
   state.tasks = state.tasks.filter(x=>x.id!==deletingId);
-  save();
-  closeDeleteModal();
-  renderAll();
+  save(); closeDeleteModal(); renderAll();
   showToast('Tarea eliminada', '🗑️');
 });
 
@@ -925,12 +1166,10 @@ function renderStats(){
   document.getElementById('statDone').textContent = done;
   document.getElementById('statTotal').textContent = total;
 
-  // Porcentaje central
   const pct = total === 0 ? 0 : Math.round((done / total) * 100);
   donutPct.textContent = pct + '%';
   donutLbl.textContent = total === 0 ? 'Sin tareas' : 'Terminadas';
 
-  // Leyenda
   const colors = readColors();
   const items = [
     { key:'todo',  name:'Pendiente',  count:todo,  color:colors.todo  },
@@ -954,10 +1193,8 @@ function drawDonut(counts, colors){
   const c = donutCanvas;
   const dpr = window.devicePixelRatio || 1;
   const size = 180;
-  c.width = size * dpr;
-  c.height = size * dpr;
-  c.style.width = size + 'px';
-  c.style.height = size + 'px';
+  c.width = size * dpr; c.height = size * dpr;
+  c.style.width = size + 'px'; c.style.height = size + 'px';
   const ctx = c.getContext('2d');
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,size,size);
@@ -966,7 +1203,6 @@ function drawDonut(counts, colors){
   const radius = 66;
   const lineWidth = 22;
 
-  // Anillo de fondo
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI*2);
   ctx.strokeStyle = colors.border;
@@ -974,10 +1210,7 @@ function drawDonut(counts, colors){
   ctx.stroke();
 
   const total = counts.total;
-  if(total === 0){
-    // Estado vacío: solo el anillo tenue
-    return;
-  }
+  if(total === 0) return;
 
   const segments = [
     { value: counts.todo,  color: colors.todo  },
@@ -985,9 +1218,8 @@ function drawDonut(counts, colors){
     { value: counts.done,  color: colors.done  }
   ].filter(s=>s.value > 0);
 
-  // Empezar arriba (-90°) y avanzar en sentido horario
   let start = -Math.PI/2;
-  const gap = 0.02; // pequeño espacio entre segmentos
+  const gap = 0.02;
   segments.forEach(seg=>{
     const angle = (seg.value / total) * Math.PI * 2;
     const end = start + angle;
@@ -1000,7 +1232,6 @@ function drawDonut(counts, colors){
     start = end;
   });
 
-  // Punto de luz sutil en el borde interno (opcional, da profundidad)
   ctx.beginPath();
   ctx.arc(cx, cy, radius - lineWidth/2 - 2, 0, Math.PI*2);
   ctx.strokeStyle = 'rgba(255,255,255,0.04)';
@@ -1011,8 +1242,7 @@ function drawDonut(counts, colors){
 /* ========== TEMA ========== */
 document.getElementById('themeBtn').onclick = ()=>{
   state.settings.theme = state.settings.theme==='dark'?'light':'dark';
-  applyTheme(); save();
-  renderStats(); // redibujar donut con nuevos colores
+  applyTheme(); save(); renderStats();
 };
 function applyTheme(){
   document.documentElement.setAttribute('data-theme',
@@ -1024,11 +1254,18 @@ function applyTheme(){
 /* ========== INIT ========== */
 function renderAll(){
   applyTheme();
+  renderScheduleView();
+  updateScheduleHint();
   renderTasks();
   renderStats();
 }
 renderAll();
 window.addEventListener('resize', ()=>renderStats());
+
+// Onboarding: si no hay horario guardado, abrir editor al iniciar
+if(!state.schedule){
+  openScheduleEditor('onboarding');
+}
 </script>
 </body>
 </html>
