@@ -1,0 +1,14 @@
+{
+  "tasks": [
+    { "id": "t1", "title": "Repasar mates", "status": "todo|doing|done",
+      "category": "Colegio", "priority": "high|mid|low",
+      "timeSpent": 1500, "createdAt": 1700000000, "completedAt": null }
+  ],
+  "sessions": [
+    { "date": "2025-01-15", "taskId": "t1", "seconds": 1500, "type": "focus" }
+  ],
+  "settings": {
+    "focusMin": 25, "breakMin": 5, "longBreakMin": 15, "cycles": 4,
+    "theme": "dark", "soundEnabled": true, "activeTaskId": null
+  }
+}
