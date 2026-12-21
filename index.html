@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StudyHub · Tareas escolares</title>
+<title>📚 Study · Tareas</title>
 <style>
   :root{
     --bg:#0f1220; --panel:#181c2f; --text:#e8eaf6; --muted:#9aa0c3;
@@ -18,6 +18,7 @@
   body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);transition:.2s}
   header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--panel)}
   h1{font-size:18px;margin:0;letter-spacing:.3px}
+  .header-actions{display:flex;gap:8px;align-items:center}
   button{cursor:pointer;border:1px solid var(--border);background:var(--panel);color:var(--text);
          padding:8px 14px;border-radius:10px;font-size:14px;transition:.15s}
   button:hover{border-color:var(--accent)}
@@ -45,17 +46,22 @@
   }
   textarea{resize:vertical;min-height:56px}
 
-  /* Formulario */
-  .task-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+  /* Panel desplegable del formulario */
+  .task-form-panel{
+    overflow:hidden;max-height:0;opacity:0;
+    transition:max-height .35s ease, opacity .25s ease, margin .25s ease;
+    margin:0;
+  }
+  .task-form-panel.open{max-height:900px;opacity:1;margin-bottom:4px}
+  .task-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .task-form .full{grid-column:1/-1}
   .task-form label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);gap:4px}
   .task-form .date-block{display:flex;gap:6px;align-items:flex-end}
   .task-form .date-block input{flex:1;text-align:center;font-variant-numeric:tabular-nums}
   .task-form .date-block .year{flex:0 0 auto;display:flex;align-items:center;color:var(--muted);font-size:12px;padding-bottom:8px}
-  .task-form .actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+  .task-form .actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
   @media(max-width:600px){.task-form{grid-template-columns:1fr}}
 
-  /* Aviso de sugerencia de horario en el formulario */
   .schedule-hint{
     grid-column:1/-1;font-size:12px;color:var(--muted);background:var(--bg);
     border:1px dashed var(--border);border-radius:10px;padding:8px 10px;
@@ -81,9 +87,12 @@
   .card .desc-toggle{background:none;border:none;color:var(--accent);padding:0;font-size:11px;margin-top:2px}
   .card .meta{display:flex;gap:6px;margin-top:6px;font-size:11px;flex-wrap:wrap;align-items:center}
   .tag{padding:2px 7px;border-radius:999px;background:rgba(124,92,255,.15);color:var(--accent)}
-  .prio-high{background:rgba(255,92,122,.15);color:var(--danger)}
-  .prio-mid{background:rgba(255,193,7,.15);color:#ffc107}
-  .prio-low{background:rgba(34,211,238,.15);color:var(--accent2)}
+  .urgency{font-weight:700}
+  .urgency-hoy{background:rgba(255,92,122,.18);color:var(--danger)}
+  .urgency-manana{background:rgba(255,193,7,.18);color:#ffc107}
+  .urgency-proximo{background:rgba(34,211,238,.18);color:var(--accent2)}
+  .urgency-semana{background:rgba(124,92,255,.15);color:var(--accent)}
+  .urgency-lejano{background:rgba(154,160,195,.18);color:var(--muted)}
   .card .date-tag{color:var(--muted);font-size:11px}
   .card-actions{display:flex;gap:4px;margin-top:8px}
   .card-actions button{flex:1;padding:4px;font-size:12px;border-radius:8px;background:var(--bg)}
@@ -130,7 +139,7 @@
     .donut-legend{width:100%}
   }
 
-  /* ===== Horario semanal ===== */
+  /* Horario semanal */
   .schedule-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
   .schedule-head h2{margin:0}
   .schedule-head .actions{display:flex;gap:6px}
@@ -150,7 +159,6 @@
   }
   [data-theme="light"] .schedule-table tr.recess td{background:rgba(91,61,245,.06)}
 
-  /* Editor del horario (onboarding / editar) */
   .schedule-editor{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
   .schedule-editor th, .schedule-editor td{
     border:1px solid var(--border);padding:4px;text-align:center;vertical-align:middle;
@@ -170,7 +178,6 @@
   [data-theme="light"] .schedule-editor tr.recess td{background:rgba(91,61,245,.06)}
   .editor-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
-  /* Modal / onboarding del horario */
   .schedule-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;
                            align-items:flex-start;justify-content:center;z-index:150;padding:20px;overflow:auto}
   .schedule-modal-backdrop.open{display:flex}
@@ -189,7 +196,7 @@
   .modal .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
   .modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
 
-  /* Toast normal */
+  /* Toast */
   .toast-container{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:100}
   .toast{background:var(--panel);border:1px solid var(--accent2);color:var(--text);
          padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.3);
@@ -199,7 +206,7 @@
   .toast.out{animation:slideOut .25s ease forwards}
   @keyframes slideOut{to{transform:translateX(120%);opacity:0}}
 
-  /* Notificación de vidrio */
+  /* Glass confirm */
   .glass-confirm{
     position:fixed;left:50%;bottom:24px;transform:translate(-50%, 140%);
     z-index:200;pointer-events:auto;
@@ -253,12 +260,15 @@
 </head>
 <body>
 <header>
-  <h1>📚 StudyHub · Tareas</h1>
-  <button id="themeBtn">🌙 Tema</button>
+  <h1>📚 Study · Tareas</h1>
+  <div class="header-actions">
+    <button id="addTaskToggle" class="primary">Agregar tarea</button>
+    <button id="themeBtn">🌙 Tema</button>
+  </div>
 </header>
 
 <main>
-  <!-- Horario semanal (arriba de los gráficos) -->
+  <!-- Horario semanal -->
   <section class="panel" id="schedulePanel" style="display:none">
     <div class="schedule-head">
       <h2>Horario semanal</h2>
@@ -292,74 +302,73 @@
     </div>
   </section>
 
-  <section class="panel">
-    <h2>Nueva tarea</h2>
-    <form class="task-form" id="taskForm" autocomplete="off">
-      <label>Materia
-        <select id="taskSubject">
-          <option value="">— Selecciona —</option>
-          <option>Matemáticas</option>
-          <option>Literatura</option>
-          <option>C. Sociales</option>
-          <option>Biología</option>
-          <option>Física</option>
-          <option>Química</option>
-          <option>E. Física</option>
-          <option>Inglés</option>
-          <option>Filosofía</option>
-          <option>Música</option>
-          <option>A. Plásticas</option>
-          <option>Valores</option>
-          <option value="__custom__">Personalizado</option>
-        </select>
-      </label>
-      <label id="customSubjectLabel" style="display:none">Materia personalizada
-        <input type="text" id="taskCustomSubject" placeholder="Escribe la materia">
-      </label>
+  <!-- Formulario desplegable -->
+  <section class="panel" id="taskFormPanel" style="padding-top:0;padding-bottom:0;border:none;background:transparent">
+    <div class="task-form-panel" id="taskFormWrap">
+      <div class="panel" style="border:1px solid var(--border);border-radius:var(--radius);padding:16px">
+        <h2 style="font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 12px">Nueva tarea</h2>
+        <form class="task-form" id="taskForm" autocomplete="off">
+          <label>Materia
+            <select id="taskSubject">
+              <option value="">— Selecciona —</option>
+              <option>Matemáticas</option>
+              <option>Literatura</option>
+              <option>C. Sociales</option>
+              <option>Biología</option>
+              <option>Física</option>
+              <option>Química</option>
+              <option>E. Física</option>
+              <option>Inglés</option>
+              <option>Filosofía</option>
+              <option>Música</option>
+              <option>A. Plásticas</option>
+              <option>Valores</option>
+              <option value="__custom__">Personalizado</option>
+            </select>
+          </label>
+          <label id="customSubjectLabel" style="display:none">Materia personalizada
+            <input type="text" id="taskCustomSubject" placeholder="Escribe la materia">
+          </label>
 
-      <label class="full">Nombre de tarea
-        <input type="text" id="taskTitle" placeholder="Nombre de tarea" required>
-      </label>
+          <label class="full">Nombre de tarea
+            <input type="text" id="taskTitle" placeholder="Nombre de tarea" required>
+          </label>
 
-      <label class="full">Descripción
-        <textarea id="taskDesc" placeholder="Descripción (cómo hacer la tarea, pasos, materiales...)"></textarea>
-      </label>
+          <label class="full">Descripción
+            <textarea id="taskDesc" placeholder="Descripción (cómo hacer la tarea, pasos, materiales...)"></textarea>
+          </label>
 
-      <label>Día de presentación
-        <select id="taskWeekday">
-          <option value="">— Día —</option>
-          <option>Lunes</option>
-          <option>Martes</option>
-          <option>Miércoles</option>
-          <option>Jueves</option>
-          <option>Viernes</option>
-        </select>
-      </label>
+          <label>Día de presentación
+            <select id="taskWeekday">
+              <option value="">— Día —</option>
+              <option>Lunes</option>
+              <option>Martes</option>
+              <option>Miércoles</option>
+              <option>Jueves</option>
+              <option>Viernes</option>
+            </select>
+          </label>
 
-      <label>Fecha
-        <div class="date-block">
-          <input type="text" id="taskDay" inputmode="numeric" maxlength="2" placeholder="dd">
-          <input type="text" id="taskMonth" inputmode="numeric" maxlength="2" placeholder="mm">
-          <span class="year">/ 27</span>
-        </div>
-      </label>
+          <label>Fecha (opcional)
+            <div class="date-block">
+              <input type="text" id="taskDay" inputmode="numeric" maxlength="2" placeholder="dd">
+              <input type="text" id="taskMonth" inputmode="numeric" maxlength="2" placeholder="mm">
+              <span class="year">/ 27</span>
+            </div>
+          </label>
 
-      <label>Prioridad
-        <select id="taskPrio">
-          <option value="high">Alta</option>
-          <option value="mid" selected>Media</option>
-          <option value="low">Baja</option>
-        </select>
-      </label>
+          <div class="schedule-hint" id="scheduleHint"></div>
 
-      <div class="schedule-hint" id="scheduleHint"></div>
-
-      <div class="actions">
-        <button type="submit" class="primary">+ Añadir</button>
+          <div class="actions">
+            <button type="button" id="cancelTaskBtn">Cancelar</button>
+            <button type="submit" class="primary">+ Añadir</button>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   </section>
 
+  <!-- Kanban -->
   <section class="panel">
     <h2>Tablero de tareas</h2>
     <div class="kanban">
@@ -431,20 +440,12 @@
           </select>
         </label>
 
-        <label>Fecha
+        <label>Fecha (opcional)
           <div class="date-block">
             <input type="text" id="editDay" inputmode="numeric" maxlength="2" placeholder="dd">
             <input type="text" id="editMonth" inputmode="numeric" maxlength="2" placeholder="mm">
             <span class="year">/ 27</span>
           </div>
-        </label>
-
-        <label>Prioridad
-          <select id="editPrio">
-            <option value="high">Alta</option>
-            <option value="mid">Media</option>
-            <option value="low">Baja</option>
-          </select>
         </label>
 
         <label>Estado / Columna
@@ -475,7 +476,7 @@
   </div>
 </div>
 
-<!-- Notificación de vidrio -->
+<!-- Glass confirm -->
 <div class="glass-confirm" id="glassConfirm" role="alertdialog" aria-live="assertive" aria-hidden="true">
   <p class="gc-msg" id="gcMsg"></p>
   <div class="gc-actions">
@@ -512,18 +513,19 @@ function migrateTask(t){
   if(out.description === undefined) out.description = '';
   if(out.dueDate === undefined) out.dueDate = null;
   if(out.status === undefined) out.status = 'todo';
-  if(out.priority === undefined) out.priority = 'mid';
+  if(out.priority === undefined) out.priority = 'mid'; // legacy, no se muestra
   if(out.createdAt === undefined) out.createdAt = Date.now();
   if(out.completedAt === undefined) out.completedAt = null;
   return out;
 }
 
-/* ========== CONSTANTES HORARIO ========== */
+/* ========== CONSTANTES ========== */
 const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
 const PERIODS = [1,2,3,4,5,6,7];
-const RECESS_AFTER = [2,4]; // franja de recreo tras estos periodos
+const RECESS_AFTER = [2,4];
 const SUBJECT_OPTIONS = ['Matemáticas','Literatura','C. Sociales','Biología','Física','Química',
   'E. Física','Inglés','Filosofía','Música','A. Plásticas','Valores'];
+const STATUSES = ['todo','doing','done'];
 
 /* ========== TOASTS ========== */
 const toastContainer = document.getElementById('toastContainer');
@@ -537,13 +539,97 @@ function showToast(msg, icon='✅'){
 
 /* ========== HELPERS ========== */
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function prioLabel(p){ return p==='high'?'Alta':p==='mid'?'Media':'Baja'; }
 function validateDate(dayStr, monthStr){
   const day = parseInt(dayStr,10);
   const month = parseInt(monthStr,10);
   if(isNaN(day) || day<1 || day>31) return {ok:false, msg:'Día inválido (1-31)'};
   if(isNaN(month) || month<1 || month>12) return {ok:false, msg:'Mes inválido (1-12)'};
   return {ok:true, day, month};
+}
+
+/* ========== PROXIMIDAD / ORDEN AUTOMÁTICO ========== */
+/**
+ * Devuelve el índice del día actual en la semana escolar (L=0..V=4).
+ * Sábado (6) y Domingo (0) → -1 (antes del Lunes).
+ */
+function todayLocalIdx(){
+  const jsDay = new Date().getDay(); // 0=Dom,1=Lun,...,6=Sáb
+  if(jsDay === 0 || jsDay === 6) return -1;
+  return jsDay - 1; // Lunes=0 ... Viernes=4
+}
+
+/**
+ * Rank cíclico de proximidad: cuántos días faltan (0..4) para el día de la tarea.
+ * Si hoy es Sáb/Dom, Lunes=0, Martes=1, ..., Viernes=4.
+ */
+function proximityRank(weekday){
+  const target = DAYS.indexOf(weekday);
+  if(target < 0) return 99; // sin día → al final
+  const today = todayLocalIdx();
+  if(today === -1) return target; // fin de semana: Lunes primero
+  let diff = target - today;
+  if(diff < 0) diff += 5; // cíclico
+  return diff;
+}
+
+function urgencyInfo(rank){
+  if(rank === 0) return { label:'Hoy',      cls:'urgency-hoy' };
+  if(rank === 1) return { label:'Mañana',   cls:'urgency-manana' };
+  if(rank === 2) return { label:'Próximo',  cls:'urgency-proximo' };
+  if(rank === 3) return { label:'Esta semana', cls:'urgency-semana' };
+  if(rank >= 4 && rank < 99) return { label:'Lejano', cls:'urgency-lejano' };
+  return { label:'Sin día', cls:'urgency-lejano' };
+}
+
+/**
+ * Periodo más temprano (1..7) en que aparece la materia ese día según el horario.
+ * Infinity si no está o no hay horario.
+ */
+function subjectPeriod(day, subject){
+  if(!state.schedule || !day || !subject) return Infinity;
+  const s = state.schedule[day];
+  if(!s) return Infinity;
+  let best = Infinity;
+  for(const p of PERIODS){
+    if(s[p] === subject && p < best) best = p;
+  }
+  return best;
+}
+
+/**
+ * Fecha opcional como timestamp (año 27 → 2027). Infinity si no hay fecha.
+ */
+function dueTimestamp(task){
+  if(!task.dueDate) return Infinity;
+  const { day, month, year } = task.dueDate;
+  if(!day || !month) return Infinity;
+  const y = 2000 + (year || 27);
+  return new Date(y, month-1, day).getTime();
+}
+
+/**
+ * Ordena un array de tareas por:
+ * 1) proximidad del día (rank)
+ * 2) periodo en horario (1→7) para ese día/materia
+ * 3) fecha opcional más próxima
+ * 4) createdAt
+ */
+function sortTasks(tasks){
+  return [...tasks].sort((a,b)=>{
+    const ra = proximityRank(a.dueDate && a.dueDate.weekday);
+    const rb = proximityRank(b.dueDate && b.dueDate.weekday);
+    if(ra !== rb) return ra - rb;
+
+    const pa = subjectPeriod(a.dueDate && a.dueDate.weekday, a.subject);
+    const pb = subjectPeriod(b.dueDate && b.dueDate.weekday, b.subject);
+    if(pa !== pb) return pa - pb;
+
+    const fa = dueTimestamp(a);
+    const fb = dueTimestamp(b);
+    if(fa !== fb) return fa - fb;
+
+    return (a.createdAt||0) - (b.createdAt||0);
+  });
 }
 
 /* ========== HORARIO SEMANAL ========== */
@@ -555,83 +641,62 @@ const scheduleSaveBtn = document.getElementById('scheduleSaveBtn');
 const scheduleCancelBtn = document.getElementById('scheduleCancelBtn');
 const scheduleModalTitle = document.getElementById('scheduleModalTitle');
 const scheduleModalSubtitle = document.getElementById('scheduleModalSubtitle');
-let editorMode = 'onboarding'; // 'onboarding' | 'edit'
-let editorDraft = null;         // { Lunes: {1:'',...}, ... }
+let editorMode = 'onboarding';
+let editorDraft = null;
 
 function emptySchedule(){
   const s = {};
-  DAYS.forEach(d=>{
-    s[d] = {};
-    PERIODS.forEach(p=>s[d][p] = '');
-  });
+  DAYS.forEach(d=>{ s[d] = {}; PERIODS.forEach(p=>s[d][p] = ''); });
   return s;
 }
 function ensureScheduleShape(s){
   const out = {};
   DAYS.forEach(d=>{
     out[d] = {};
-    PERIODS.forEach(p=>{
-      out[d][p] = (s && s[d] && s[d][p]) ? s[d][p] : '';
-    });
+    PERIODS.forEach(p=>{ out[d][p] = (s && s[d] && s[d][p]) ? s[d][p] : ''; });
   });
   return out;
 }
 
-/* ---------- Render limpio (vista guardada) ---------- */
 function renderScheduleView(){
-  if(!state.schedule){
-    schedulePanel.style.display = 'none';
-    return;
-  }
-  schedulePanel.style.display = '';
+  if(!state.schedule){ schedulePanel.style.display='none'; return; }
+  schedulePanel.style.display='';
   const s = ensureScheduleShape(state.schedule);
   let html = '<table class="schedule-table"><thead><tr><th>Periodo</th>';
   DAYS.forEach(d=> html += `<th>${d}</th>`);
   html += '</tr></thead><tbody>';
-
   PERIODS.forEach(p=>{
     html += `<tr><td class="period">${p}</td>`;
     DAYS.forEach(d=>{
       const val = s[d][p] || '';
-      html += `<td class="subject ${val?'':'empty'}">${val ? escapeHtml(val) : '—'}</td>`;
+      html += `<td class="subject ${val?'':'empty'}">${val?escapeHtml(val):'—'}</td>`;
     });
     html += '</tr>';
-    if(RECESS_AFTER.includes(p)){
-      html += `<tr class="recess"><td colspan="${DAYS.length+1}">Recreo</td></tr>`;
-    }
+    if(RECESS_AFTER.includes(p)) html += `<tr class="recess"><td colspan="${DAYS.length+1}">Recreo</td></tr>`;
   });
   html += '</tbody></table>';
   scheduleView.innerHTML = html;
 }
 
-/* ---------- Editor (onboarding / editar) ---------- */
 function openScheduleEditor(mode){
   editorMode = mode;
-  // Draft: si edita, parte del guardado; si onboarding, vacío
   editorDraft = (mode==='edit' && state.schedule)
-    ? ensureScheduleShape(state.schedule)
-    : emptySchedule();
-
-  scheduleModalTitle.textContent = mode==='onboarding' ? 'Horario semanal' : 'Editar horario';
+    ? ensureScheduleShape(state.schedule) : emptySchedule();
+  scheduleModalTitle.textContent = mode==='onboarding'?'Horario semanal':'Editar horario';
   scheduleModalSubtitle.textContent = mode==='onboarding'
     ? 'Configura tus materias por día. Puedes editarlo después.'
     : 'Actualiza tus materias y pulsa Listo para guardar.';
-  scheduleCancelBtn.style.display = mode==='edit' ? '' : 'none';
-
+  scheduleCancelBtn.style.display = mode==='edit'?'':'none';
   renderScheduleEditor();
   scheduleModal.classList.add('open');
 }
-function closeScheduleModal(){
-  scheduleModal.classList.remove('open');
-  editorDraft = null;
-}
+function closeScheduleModal(){ scheduleModal.classList.remove('open'); editorDraft=null; }
 scheduleCancelBtn.addEventListener('click', closeScheduleModal);
 
 function renderScheduleEditor(){
   let html = '<table class="schedule-editor"><thead><tr><th>#</th>';
   DAYS.forEach(d=> html += `<th>${d}</th>`);
   html += '</tr></thead><tbody>';
-
   PERIODS.forEach(p=>{
     html += `<tr><td class="period">${p}</td>`;
     DAYS.forEach(d=>{
@@ -639,13 +704,11 @@ function renderScheduleEditor(){
       const isCustom = val && !SUBJECT_OPTIONS.includes(val);
       const selectVal = isCustom ? '__custom__' : (val || '');
       const customVal = isCustom ? val : '';
-
       const options = [
         `<option value="">— Selecciona —</option>`,
         ...SUBJECT_OPTIONS.map(o=>`<option ${selectVal===o?'selected':''}>${o}</option>`),
         `<option value="__custom__" ${selectVal==='__custom__'?'selected':''}>Personalizado</option>`
       ].join('');
-
       html += `<td>
         <select data-day="${d}" data-period="${p}">${options}</select>
         <input type="text" class="custom-input ${isCustom?'show':''}"
@@ -654,26 +717,20 @@ function renderScheduleEditor(){
       </td>`;
     });
     html += '</tr>';
-    if(RECESS_AFTER.includes(p)){
-      html += `<tr class="recess"><td colspan="${DAYS.length+1}">Recreo</td></tr>`;
-    }
+    if(RECESS_AFTER.includes(p)) html += `<tr class="recess"><td colspan="${DAYS.length+1}">Recreo</td></tr>`;
   });
   html += '</tbody></table>';
   scheduleEditorWrap.innerHTML = html;
 
-  // Eventos
   scheduleEditorWrap.querySelectorAll('select[data-day]').forEach(sel=>{
     sel.addEventListener('change', ()=>{
       const d = sel.dataset.day, p = sel.dataset.period;
-      const customInput = scheduleEditorWrap.querySelector(
-        `input[data-custom-day="${d}"][data-custom-period="${p}"]`);
+      const ci = scheduleEditorWrap.querySelector(`input[data-custom-day="${d}"][data-custom-period="${p}"]`);
       if(sel.value === '__custom__'){
-        customInput.classList.add('show');
-        customInput.focus();
-        editorDraft[d][p] = customInput.value.trim();
+        ci.classList.add('show'); ci.focus();
+        editorDraft[d][p] = ci.value.trim();
       } else {
-        customInput.classList.remove('show');
-        customInput.value = '';
+        ci.classList.remove('show'); ci.value='';
         editorDraft[d][p] = sel.value;
       }
     });
@@ -687,64 +744,78 @@ function renderScheduleEditor(){
 }
 
 scheduleSaveBtn.addEventListener('click', ()=>{
-  // Normalizar: si un select está en __custom__, tomar el input
   scheduleEditorWrap.querySelectorAll('select[data-day]').forEach(sel=>{
     const d = sel.dataset.day, p = sel.dataset.period;
     if(sel.value === '__custom__'){
-      const inp = scheduleEditorWrap.querySelector(
-        `input[data-custom-day="${d}"][data-custom-period="${p}"]`);
+      const inp = scheduleEditorWrap.querySelector(`input[data-custom-day="${d}"][data-custom-period="${p}"]`);
       editorDraft[d][p] = inp ? inp.value.trim() : '';
     } else {
       editorDraft[d][p] = sel.value;
     }
   });
-
   state.schedule = ensureScheduleShape(editorDraft);
   save();
   closeScheduleModal();
   renderScheduleView();
   updateScheduleHint();
-  showToast(editorMode==='onboarding' ? 'Horario guardado' : 'Horario actualizado', '📅');
+  renderTasks(); // reordenar con nuevo horario
+  showToast(editorMode==='onboarding'?'Horario guardado':'Horario actualizado', '📅');
 });
 
-document.getElementById('editScheduleBtn').addEventListener('click', ()=>{
-  openScheduleEditor('edit');
-});
+document.getElementById('editScheduleBtn').addEventListener('click', ()=>openScheduleEditor('edit'));
 document.getElementById('clearScheduleBtn').addEventListener('click', ()=>{
   if(!state.schedule) return;
   if(confirm('¿Limpiar todo el horario semanal? Esta acción no se puede deshacer.')){
-    state.schedule = null;
-    save();
-    renderScheduleView();
-    updateScheduleHint();
+    state.schedule = null; save();
+    renderScheduleView(); updateScheduleHint(); renderTasks();
     showToast('Horario limpiado', '🧹');
   }
 });
 
-/* ---------- Sugerencia en el formulario de nueva tarea ---------- */
+/* ---------- Sugerencia en el formulario ---------- */
 const taskWeekday = document.getElementById('taskWeekday');
 const scheduleHint = document.getElementById('scheduleHint');
-
 function updateScheduleHint(){
   const day = taskWeekday.value;
   if(!day || !state.schedule){
-    scheduleHint.classList.remove('show');
-    scheduleHint.innerHTML = '';
-    return;
+    scheduleHint.classList.remove('show'); scheduleHint.innerHTML=''; return;
   }
   const s = ensureScheduleShape(state.schedule);
   const subjects = PERIODS.map(p=>s[day][p]).filter(Boolean);
-  // Deduplicar manteniendo orden
   const unique = [...new Set(subjects)];
   if(unique.length === 0){
-    scheduleHint.classList.remove('show');
-    scheduleHint.innerHTML = '';
-    return;
+    scheduleHint.classList.remove('show'); scheduleHint.innerHTML=''; return;
   }
   scheduleHint.innerHTML = `📅 Ese día tienes: <b>${unique.map(escapeHtml).join(', ')}</b>`;
   scheduleHint.classList.add('show');
 }
 taskWeekday.addEventListener('change', updateScheduleHint);
+
+/* ========== PANEL DEL FORMULARIO ========== */
+const addTaskToggle = document.getElementById('addTaskToggle');
+const taskFormWrap = document.getElementById('taskFormWrap');
+const cancelTaskBtn = document.getElementById('cancelTaskBtn');
+
+function openTaskForm(){
+  taskFormWrap.classList.add('open');
+  addTaskToggle.textContent = 'Cerrar';
+  setTimeout(()=>document.getElementById('taskTitle').focus(), 200);
+}
+function closeTaskForm(){
+  taskFormWrap.classList.remove('open');
+  addTaskToggle.textContent = 'Agregar tarea';
+}
+addTaskToggle.addEventListener('click', ()=>{
+  if(taskFormWrap.classList.contains('open')) closeTaskForm();
+  else openTaskForm();
+});
+cancelTaskBtn.addEventListener('click', ()=>{
+  closeTaskForm();
+  document.getElementById('taskForm').reset();
+  document.getElementById('customSubjectLabel').style.display='none';
+  document.getElementById('taskCustomSubject').value='';
+  updateScheduleHint();
+});
 
 /* ========== FORMULARIO NUEVA TAREA ========== */
 const taskForm = document.getElementById('taskForm');
@@ -764,9 +835,8 @@ subjectSelect.addEventListener('change', ()=>{
 
 taskForm.addEventListener('submit', e=>{
   e.preventDefault();
-  const title = document.getElementById('taskTitle').value.trim();
-  if(!title){ showToast('Falta el nombre de la tarea', '⚠️'); return; }
 
+  // 1) Materia
   let subject = subjectSelect.value;
   if(subject === '__custom__'){
     subject = customSubjectInput.value.trim();
@@ -774,13 +844,25 @@ taskForm.addEventListener('submit', e=>{
   }
   if(!subject){ showToast('Selecciona una materia', '⚠️'); return; }
 
-  const weekday = taskWeekday.value || null;
+  // 2) Nombre
+  const title = document.getElementById('taskTitle').value.trim();
+  if(!title){ showToast('Falta el nombre de la tarea', '⚠️'); return; }
+
+  // 3) Día
+  const weekday = taskWeekday.value;
+  if(!weekday){ showToast('Selecciona el día de presentación', '⚠️'); return; }
+
+  // 4) Descripción
+  const desc = document.getElementById('taskDesc').value.trim();
+  if(!desc){ showToast('Añade una descripción', '⚠️'); return; }
+
+  // Fecha opcional: si se rellena algo, exigir día y mes válidos
   const dayStr = document.getElementById('taskDay').value.trim();
   const monthStr = document.getElementById('taskMonth').value.trim();
-  let dueDate = null;
-  if(weekday || dayStr || monthStr){
-    if(!weekday || !dayStr || !monthStr){
-      showToast('Completa día y fecha (o déjalo todo vacío)', '⚠️'); return;
+  let dueDate = { weekday, day:null, month:null, year:27 };
+  if(dayStr || monthStr){
+    if(!dayStr || !monthStr){
+      showToast('Completa día y mes de la fecha (o déjala vacía)', '⚠️'); return;
     }
     const v = validateDate(dayStr, monthStr);
     if(!v.ok){ showToast(v.msg, '⚠️'); return; }
@@ -791,9 +873,8 @@ taskForm.addEventListener('submit', e=>{
     id: uid(),
     title,
     subject,
-    description: document.getElementById('taskDesc').value.trim(),
+    description: desc,
     dueDate,
-    priority: document.getElementById('taskPrio').value,
     status:'todo',
     createdAt:Date.now(),
     completedAt:null
@@ -804,6 +885,7 @@ taskForm.addEventListener('submit', e=>{
   customSubjectLabel.style.display = 'none';
   customSubjectInput.value = '';
   updateScheduleHint();
+  closeTaskForm();
   save();
   renderAll();
   showToast('Tarea añadida', '✅');
@@ -853,8 +935,6 @@ document.addEventListener('keydown', e=>{
 });
 
 /* ========== MOVIMIENTO DE TAREAS ========== */
-const STATUSES = ['todo','doing','done'];
-
 function requestMove(taskId, toCol, opts = {}){
   const t = state.tasks.find(x=>x.id===taskId);
   if(!t) return;
@@ -902,86 +982,96 @@ function renderTasks(){
   document.querySelectorAll('.col').forEach(c=>{
     c.querySelectorAll('.card').forEach(x=>x.remove());
   });
-  state.tasks.forEach(t=>{
-    const col = document.querySelector(`.col[data-status="${t.status}"]`);
+
+  // Agrupar por estado y ordenar cada grupo
+  const byStatus = { todo:[], doing:[], done:[] };
+  state.tasks.forEach(t=>{ (byStatus[t.status]||byStatus.todo).push(t); });
+
+  STATUSES.forEach(st=>{
+    const col = document.querySelector(`.col[data-status="${st}"]`);
     if(!col) return;
-    const card = document.createElement('div');
-    card.className='card'; card.draggable=true; card.dataset.id=t.id;
-    card.tabIndex = 0;
-    card.setAttribute('role','listitem');
-    card.setAttribute('aria-label', `Tarea ${t.title}`);
+    const ordered = sortTasks(byStatus[st]);
+    ordered.forEach(t=>{
+      const card = document.createElement('div');
+      card.className='card'; card.draggable=true; card.dataset.id=t.id;
+      card.tabIndex = 0;
+      card.setAttribute('role','listitem');
+      card.setAttribute('aria-label', `Tarea ${t.title}`);
 
-    const idx = STATUSES.indexOf(t.status);
-    const dateLabel = t.dueDate
-      ? `${t.dueDate.weekday} · ${String(t.dueDate.day).padStart(2,'0')}/${String(t.dueDate.month).padStart(2,'0')}/${t.dueDate.year}`
-      : '';
-    const descHtml = t.description
-      ? `<div class="desc" data-desc>${escapeHtml(t.description)}</div>
-         <button type="button" class="desc-toggle" data-toggle-desc>ver más</button>`
-      : '';
+      const idx = STATUSES.indexOf(t.status);
+      const weekday = t.dueDate && t.dueDate.weekday;
+      const rank = proximityRank(weekday);
+      const urg = urgencyInfo(rank);
+      const dateLabel = t.dueDate
+        ? `${weekday}${t.dueDate.day ? ' · '+String(t.dueDate.day).padStart(2,'0')+'/'+String(t.dueDate.month).padStart(2,'0')+'/'+t.dueDate.year : ''}`
+        : '';
+      const descHtml = t.description
+        ? `<div class="desc" data-desc>${escapeHtml(t.description)}</div>
+           <button type="button" class="desc-toggle" data-toggle-desc>ver más</button>`
+        : '';
 
-    card.innerHTML = `
-      <div class="menu-wrap">
-        <button type="button" class="menu-btn" data-menu-btn aria-label="Más opciones" aria-haspopup="true" aria-expanded="false">⋮</button>
-        <div class="menu-dropdown" data-menu>
-          <button type="button" data-action="edit">Editar tarea</button>
-          <button type="button" class="danger-item" data-action="delete">Eliminar</button>
+      card.innerHTML = `
+        <div class="menu-wrap">
+          <button type="button" class="menu-btn" data-menu-btn aria-label="Más opciones" aria-haspopup="true" aria-expanded="false">⋮</button>
+          <div class="menu-dropdown" data-menu>
+            <button type="button" data-action="edit">Editar tarea</button>
+            <button type="button" class="danger-item" data-action="delete">Eliminar</button>
+          </div>
         </div>
-      </div>
-      <div class="title">${escapeHtml(t.title)}</div>
-      ${descHtml}
-      <div class="meta">
-        <span class="tag">${escapeHtml(t.subject||'Sin materia')}</span>
-        <span class="tag prio-${t.priority}">${prioLabel(t.priority)}</span>
-        ${dateLabel ? `<span class="date-tag">📅 ${escapeHtml(dateLabel)}</span>` : ''}
-      </div>
-      <div class="card-actions">
-        <button type="button" data-move="left"  ${idx===0?'disabled':''} aria-label="Mover a columna anterior">◀</button>
-        <button type="button" data-move="right" ${idx===STATUSES.length-1?'disabled':''} aria-label="Mover a columna siguiente">▶</button>
-      </div>`;
+        <div class="title">${escapeHtml(t.title)}</div>
+        ${descHtml}
+        <div class="meta">
+          <span class="tag">${escapeHtml(t.subject||'Sin materia')}</span>
+          <span class="tag urgency ${urg.cls}">${urg.label}</span>
+          ${dateLabel ? `<span class="date-tag">📅 ${escapeHtml(dateLabel)}</span>` : ''}
+        </div>
+        <div class="card-actions">
+          <button type="button" data-move="left"  ${idx===0?'disabled':''} aria-label="Mover a columna anterior">◀</button>
+          <button type="button" data-move="right" ${idx===STATUSES.length-1?'disabled':''} aria-label="Mover a columna siguiente">▶</button>
+        </div>`;
 
-    const toggle = card.querySelector('[data-toggle-desc]');
-    if(toggle){
-      toggle.addEventListener('click', e=>{
-        e.stopPropagation();
-        const d = card.querySelector('[data-desc]');
-        const expanded = d.classList.toggle('expanded');
-        toggle.textContent = expanded ? 'ver menos' : 'ver más';
+      const toggle = card.querySelector('[data-toggle-desc]');
+      if(toggle){
+        toggle.addEventListener('click', e=>{
+          e.stopPropagation();
+          const d = card.querySelector('[data-desc]');
+          const expanded = d.classList.toggle('expanded');
+          toggle.textContent = expanded ? 'ver menos' : 'ver más';
+        });
+      }
+      const menuBtn = card.querySelector('[data-menu-btn]');
+      const menu = card.querySelector('[data-menu]');
+      menuBtn.addEventListener('click', e=>{
+        e.stopPropagation(); closeAllMenus();
+        const open = menu.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', open?'true':'false');
       });
-    }
-    const menuBtn = card.querySelector('[data-menu-btn]');
-    const menu = card.querySelector('[data-menu]');
-    menuBtn.addEventListener('click', e=>{
-      e.stopPropagation();
-      closeAllMenus();
-      const open = menu.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    menu.querySelector('[data-action="edit"]').addEventListener('click', e=>{
-      e.stopPropagation(); closeAllMenus(); openEditModal(t.id);
-    });
-    menu.querySelector('[data-action="delete"]').addEventListener('click', e=>{
-      e.stopPropagation(); closeAllMenus(); openDeleteModal(t.id);
-    });
-    card.addEventListener('dragstart', e=>{
-      e.dataTransfer.setData('text/plain', t.id);
-      e.dataTransfer.effectAllowed = 'move';
-    });
-    card.querySelectorAll('[data-move]').forEach(btn=>{
-      btn.addEventListener('click', e=>{
-        e.stopPropagation();
-        const dir = btn.dataset.move==='left' ? -1 : 1;
-        const next = idx + dir;
-        if(next < 0 || next >= STATUSES.length) return;
-        requestMove(t.id, STATUSES[next], { focusAfter:true });
+      menu.querySelector('[data-action="edit"]').addEventListener('click', e=>{
+        e.stopPropagation(); closeAllMenus(); openEditModal(t.id);
       });
+      menu.querySelector('[data-action="delete"]').addEventListener('click', e=>{
+        e.stopPropagation(); closeAllMenus(); openDeleteModal(t.id);
+      });
+      card.addEventListener('dragstart', e=>{
+        e.dataTransfer.setData('text/plain', t.id);
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      card.querySelectorAll('[data-move]').forEach(btn=>{
+        btn.addEventListener('click', e=>{
+          e.stopPropagation();
+          const dir = btn.dataset.move==='left' ? -1 : 1;
+          const next = idx + dir;
+          if(next < 0 || next >= STATUSES.length) return;
+          requestMove(t.id, STATUSES[next], { focusAfter:true });
+        });
+      });
+      card.addEventListener('keydown', e=>{
+        if(e.target !== card) return;
+        if(e.key==='ArrowLeft'){ e.preventDefault(); const n=idx-1; if(n>=0) requestMove(t.id, STATUSES[n], { focusAfter:true }); }
+        if(e.key==='ArrowRight'){ e.preventDefault(); const n=idx+1; if(n<STATUSES.length) requestMove(t.id, STATUSES[n], { focusAfter:true }); }
+      });
+      col.appendChild(card);
     });
-    card.addEventListener('keydown', e=>{
-      if(e.target !== card) return;
-      if(e.key==='ArrowLeft'){ e.preventDefault(); const n=idx-1; if(n>=0) requestMove(t.id, STATUSES[n], { focusAfter:true }); }
-      if(e.key==='ArrowRight'){ e.preventDefault(); const n=idx+1; if(n<STATUSES.length) requestMove(t.id, STATUSES[n], { focusAfter:true }); }
-    });
-    col.appendChild(card);
   });
 }
 
@@ -1020,11 +1110,9 @@ let editingId = null;
 
 editSubject.addEventListener('change', ()=>{
   if(editSubject.value === '__custom__'){
-    editCustomLabel.style.display = 'flex';
-    editCustomInput.focus();
+    editCustomLabel.style.display = 'flex'; editCustomInput.focus();
   } else {
-    editCustomLabel.style.display = 'none';
-    editCustomInput.value = '';
+    editCustomLabel.style.display = 'none'; editCustomInput.value='';
   }
 });
 
@@ -1035,40 +1123,32 @@ function openEditModal(id){
   document.getElementById('editId').value = id;
   document.getElementById('editTitleInput').value = t.title || '';
   document.getElementById('editDesc').value = t.description || '';
-  document.getElementById('editPrio').value = t.priority || 'mid';
   document.getElementById('editStatus').value = t.status || 'todo';
 
   if(SUBJECT_OPTIONS.includes(t.subject)){
     editSubject.value = t.subject;
-    editCustomLabel.style.display = 'none';
-    editCustomInput.value = '';
+    editCustomLabel.style.display='none'; editCustomInput.value='';
   } else if(t.subject){
     editSubject.value = '__custom__';
-    editCustomLabel.style.display = 'flex';
-    editCustomInput.value = t.subject;
+    editCustomLabel.style.display='flex'; editCustomInput.value = t.subject;
   } else {
-    editSubject.value = '';
-    editCustomLabel.style.display = 'none';
-    editCustomInput.value = '';
+    editSubject.value=''; editCustomLabel.style.display='none'; editCustomInput.value='';
   }
 
   if(t.dueDate){
     document.getElementById('editWeekday').value = t.dueDate.weekday || '';
-    document.getElementById('editDay').value = String(t.dueDate.day).padStart(2,'0');
-    document.getElementById('editMonth').value = String(t.dueDate.month).padStart(2,'0');
+    document.getElementById('editDay').value = t.dueDate.day ? String(t.dueDate.day).padStart(2,'0') : '';
+    document.getElementById('editMonth').value = t.dueDate.month ? String(t.dueDate.month).padStart(2,'0') : '';
   } else {
-    document.getElementById('editWeekday').value = '';
-    document.getElementById('editDay').value = '';
-    document.getElementById('editMonth').value = '';
+    document.getElementById('editWeekday').value='';
+    document.getElementById('editDay').value='';
+    document.getElementById('editMonth').value='';
   }
 
   editModal.classList.add('open');
   document.getElementById('editTitleInput').focus();
 }
-function closeEditModal(){
-  editModal.classList.remove('open');
-  editingId = null;
-}
+function closeEditModal(){ editModal.classList.remove('open'); editingId=null; }
 editCancel.addEventListener('click', closeEditModal);
 editModal.addEventListener('click', e=>{ if(e.target===editModal) closeEditModal(); });
 
@@ -1078,9 +1158,6 @@ editForm.addEventListener('submit', e=>{
   const t = state.tasks.find(x=>x.id===editingId);
   if(!t) return;
 
-  const title = document.getElementById('editTitleInput').value.trim();
-  if(!title){ showToast('Falta el nombre de la tarea', '⚠️'); return; }
-
   let subject = editSubject.value;
   if(subject === '__custom__'){
     subject = editCustomInput.value.trim();
@@ -1088,14 +1165,16 @@ editForm.addEventListener('submit', e=>{
   }
   if(!subject){ showToast('Selecciona una materia', '⚠️'); return; }
 
+  const title = document.getElementById('editTitleInput').value.trim();
+  if(!title){ showToast('Falta el nombre de la tarea', '⚠️'); return; }
+
   const weekday = document.getElementById('editWeekday').value || null;
   const dayStr = document.getElementById('editDay').value.trim();
   const monthStr = document.getElementById('editMonth').value.trim();
-  let dueDate = null;
-  if(weekday || dayStr || monthStr){
-    if(!weekday || !dayStr || !monthStr){
-      showToast('Completa día y fecha (o déjalo todo vacío)', '⚠️'); return;
-    }
+  let dueDate = weekday ? { weekday, day:null, month:null, year:27 } : null;
+  if(dayStr || monthStr){
+    if(!weekday){ showToast('Selecciona el día si pones fecha', '⚠️'); return; }
+    if(!dayStr || !monthStr){ showToast('Completa día y mes (o deja la fecha vacía)', '⚠️'); return; }
     const v = validateDate(dayStr, monthStr);
     if(!v.ok){ showToast(v.msg, '⚠️'); return; }
     dueDate = { weekday, day:v.day, month:v.month, year:27 };
@@ -1105,7 +1184,6 @@ editForm.addEventListener('submit', e=>{
   t.subject = subject;
   t.description = document.getElementById('editDesc').value.trim();
   t.dueDate = dueDate;
-  t.priority = document.getElementById('editPrio').value;
 
   const newStatus = document.getElementById('editStatus').value;
   if(newStatus !== t.status){
@@ -1124,9 +1202,8 @@ const deleteModal = document.getElementById('deleteModal');
 const deleteCancel = document.getElementById('deleteCancel');
 const deleteConfirm = document.getElementById('deleteConfirm');
 let deletingId = null;
-
 function openDeleteModal(id){ deletingId = id; deleteModal.classList.add('open'); }
-function closeDeleteModal(){ deleteModal.classList.remove('open'); deletingId = null; }
+function closeDeleteModal(){ deleteModal.classList.remove('open'); deletingId=null; }
 deleteCancel.addEventListener('click', closeDeleteModal);
 deleteModal.addEventListener('click', e=>{ if(e.target===deleteModal) closeDeleteModal(); });
 deleteConfirm.addEventListener('click', ()=>{
@@ -1166,7 +1243,7 @@ function renderStats(){
   document.getElementById('statDone').textContent = done;
   document.getElementById('statTotal').textContent = total;
 
-  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+  const pct = total === 0 ? 0 : Math.round((done/total)*100);
   donutPct.textContent = pct + '%';
   donutLbl.textContent = total === 0 ? 'Sin tareas' : 'Terminadas';
 
@@ -1182,9 +1259,8 @@ function renderStats(){
       <span class="name">${it.name}</span>
       <span class="count">${it.count}</span>
     </div>
-  `).join('') + (total === 0
-    ? `<div class="donut-empty">Aún no hay tareas. Añade una para ver tu progreso.</div>`
-    : '');
+  `).join('') + (total===0
+    ? `<div class="donut-empty">Aún no hay tareas. Añade una para ver tu progreso.</div>` : '');
 
   drawDonut({ todo, doing, done, total }, colors);
 }
@@ -1193,21 +1269,15 @@ function drawDonut(counts, colors){
   const c = donutCanvas;
   const dpr = window.devicePixelRatio || 1;
   const size = 180;
-  c.width = size * dpr; c.height = size * dpr;
-  c.style.width = size + 'px'; c.style.height = size + 'px';
+  c.width = size*dpr; c.height = size*dpr;
+  c.style.width = size+'px'; c.style.height = size+'px';
   const ctx = c.getContext('2d');
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,size,size);
 
-  const cx = size/2, cy = size/2;
-  const radius = 66;
-  const lineWidth = 22;
-
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI*2);
-  ctx.strokeStyle = colors.border;
-  ctx.lineWidth = lineWidth;
-  ctx.stroke();
+  const cx = size/2, cy = size/2, radius = 66, lineWidth = 22;
+  ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI*2);
+  ctx.strokeStyle = colors.border; ctx.lineWidth = lineWidth; ctx.stroke();
 
   const total = counts.total;
   if(total === 0) return;
@@ -1216,27 +1286,21 @@ function drawDonut(counts, colors){
     { value: counts.todo,  color: colors.todo  },
     { value: counts.doing, color: colors.doing },
     { value: counts.done,  color: colors.done  }
-  ].filter(s=>s.value > 0);
+  ].filter(s=>s.value>0);
 
-  let start = -Math.PI/2;
-  const gap = 0.02;
+  let start = -Math.PI/2; const gap = 0.02;
   segments.forEach(seg=>{
-    const angle = (seg.value / total) * Math.PI * 2;
+    const angle = (seg.value/total)*Math.PI*2;
     const end = start + angle;
     ctx.beginPath();
-    ctx.arc(cx, cy, radius, start + gap/2, end - gap/2);
-    ctx.strokeStyle = seg.color;
-    ctx.lineWidth = lineWidth;
-    ctx.lineCap = 'butt';
+    ctx.arc(cx, cy, radius, start+gap/2, end-gap/2);
+    ctx.strokeStyle = seg.color; ctx.lineWidth = lineWidth; ctx.lineCap='butt';
     ctx.stroke();
     start = end;
   });
 
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius - lineWidth/2 - 2, 0, Math.PI*2);
-  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, radius-lineWidth/2-2, 0, Math.PI*2);
+  ctx.strokeStyle='rgba(255,255,255,0.04)'; ctx.lineWidth=1; ctx.stroke();
 }
 
 /* ========== TEMA ========== */
@@ -1262,7 +1326,6 @@ function renderAll(){
 renderAll();
 window.addEventListener('resize', ()=>renderStats());
 
-// Onboarding: si no hay horario guardado, abrir editor al iniciar
 if(!state.schedule){
   openScheduleEditor('onboarding');
 }
