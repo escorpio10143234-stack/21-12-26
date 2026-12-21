@@ -111,7 +111,7 @@
   .modal .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
   .modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
 
-  /* Toast */
+  /* Toast normal */
   .toast-container{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:100}
   .toast{background:var(--panel);border:1px solid var(--accent2);color:var(--text);
          padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.3);
@@ -120,6 +120,72 @@
   @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
   .toast.out{animation:slideOut .25s ease forwards}
   @keyframes slideOut{to{transform:translateX(120%);opacity:0}}
+
+  /* ===== Notificación de vidrio (glassmorphism) ===== */
+  .glass-confirm{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%, 140%);
+    z-index:200;pointer-events:auto;
+    width:min(420px, calc(100vw - 32px));
+    padding:16px 18px;border-radius:18px;
+    background:rgba(22, 24, 40, .55);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    color:#f2f4ff;overflow:hidden;
+    opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .25s ease;
+  }
+  .glass-confirm.show{transform:translate(-50%, 0);opacity:1}
+  /* Reflejo diagonal brillante */
+  .glass-confirm::before{
+    content:"";position:absolute;inset:-40% -20%;
+    background:linear-gradient(115deg,
+      rgba(255,255,255,0) 0%,
+      rgba(255,255,255,.22) 38%,
+      rgba(255,255,255,.05) 50%,
+      rgba(255,255,255,0) 62%);
+    transform:translateX(-30%);
+    pointer-events:none;
+    animation:sheen 4.5s ease-in-out infinite;
+  }
+  @keyframes sheen{
+    0%,100%{transform:translateX(-30%)}
+    50%{transform:translateX(30%)}
+  }
+  .glass-confirm .gc-msg{
+    position:relative;z-index:1;font-size:14px;font-weight:600;line-height:1.35;
+    margin:0 0 12px;letter-spacing:.2px;
+  }
+  .glass-confirm .gc-actions{
+    position:relative;z-index:1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;
+  }
+  .glass-confirm .gc-actions button{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.18);
+    color:#f2f4ff;font-size:13px;padding:8px 12px;border-radius:12px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    transition:.15s;
+  }
+  .glass-confirm .gc-actions button:hover{
+    background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);
+  }
+  .glass-confirm .gc-actions button.gc-confirm{
+    background:linear-gradient(135deg, rgba(124,92,255,.9), rgba(34,211,238,.85));
+    border-color:rgba(255,255,255,.25);color:#fff;font-weight:600;
+  }
+  .glass-confirm .gc-actions button.gc-confirm:hover{filter:brightness(1.1)}
+  .glass-confirm .gc-actions button.gc-cancel{color:#ffd7de}
+  [data-theme="light"] .glass-confirm{
+    background:rgba(255,255,255,.55);
+    border-color:rgba(0,0,0,.08);
+    color:#1a1d2e;
+    box-shadow:0 18px 50px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  [data-theme="light"] .glass-confirm .gc-actions button{
+    background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.12);color:#1a1d2e;
+  }
+  [data-theme="light"] .glass-confirm .gc-actions button:hover{background:rgba(0,0,0,.08)}
+  [data-theme="light"] .glass-confirm .gc-actions button.gc-cancel{color:#b02a45}
 </style>
 </head>
 <body>
@@ -129,7 +195,6 @@
 </header>
 
 <main>
-  <!-- Estadísticas simples -->
   <section class="panel">
     <h2>Resumen</h2>
     <div class="stats">
@@ -140,7 +205,6 @@
     </div>
   </section>
 
-  <!-- Formulario -->
   <section class="panel">
     <h2>Nueva tarea</h2>
     <form class="task-form" id="taskForm" autocomplete="off">
@@ -207,7 +271,6 @@
     </form>
   </section>
 
-  <!-- Kanban -->
   <section class="panel">
     <h2>Tablero de tareas</h2>
     <div class="kanban">
@@ -310,15 +373,21 @@
   </div>
 </div>
 
+<!-- Notificación de vidrio (confirmación de cambio de columna) -->
+<div class="glass-confirm" id="glassConfirm" role="alertdialog" aria-live="assertive" aria-hidden="true">
+  <p class="gc-msg" id="gcMsg"></p>
+  <div class="gc-actions">
+    <button type="button" class="gc-cancel" id="gcCancel">No</button>
+    <button type="button" class="gc-confirm" id="gcOk">Estoy seguro</button>
+  </div>
+</div>
+
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
 /* ========== ESTADO ========== */
 const KEY = 'studyhub:v1';
-const DEFAULT = {
-  tasks: [],
-  settings: { theme:'dark' }
-};
+const DEFAULT = { tasks: [], settings: { theme:'dark' } };
 let state = load();
 
 function load(){
@@ -327,7 +396,6 @@ function load(){
     const merged = {...DEFAULT, ...raw};
     merged.settings = {...DEFAULT.settings, ...(raw.settings||{})};
     merged.tasks = (merged.tasks||[]).map(migrateTask);
-    // Ignoramos sessions viejas
     delete merged.sessions;
     return merged;
   }catch{ return structuredClone(DEFAULT); }
@@ -430,9 +498,119 @@ taskForm.addEventListener('submit', e=>{
   showToast('Tarea añadida', '✅');
 });
 
-/* ========== KANBAN ========== */
+/* ========== CONFIRMACIÓN DE VIDRIO ========== */
+const glassConfirm = document.getElementById('glassConfirm');
+const gcMsg = document.getElementById('gcMsg');
+const gcOk = document.getElementById('gcOk');
+const gcCancel = document.getElementById('gcCancel');
+let pendingMove = null; // { taskId, fromCol, toCol }
+
+const CONFIRM_RULES = {
+  'todo->doing': {
+    msg: '¿Seguro que tu tarea está en progreso?',
+    cancelLabel: 'No está en proceso'
+  },
+  'doing->done': {
+    msg: '¿Seguro que ya terminaste esta tarea?',
+    cancelLabel: 'No está terminada'
+  }
+};
+
+function openGlassConfirm({ message, cancelLabel, onConfirm, onCancel }){
+  // Anti-apilamiento: si hay una activa, cancelarla primero
+  if(pendingMove){ closeGlassConfirm(true); }
+  gcMsg.textContent = message;
+  gcCancel.textContent = cancelLabel || 'Cancelar';
+  gcOk.textContent = 'Estoy seguro';
+  glassConfirm.classList.add('show');
+  glassConfirm.setAttribute('aria-hidden','false');
+  pendingMove = { onConfirm, onCancel };
+
+  // Foco en el botón de confirmar para accesibilidad
+  setTimeout(()=>gcOk.focus(), 50);
+}
+
+function closeGlassConfirm(cancelled){
+  if(!pendingMove) return;
+  const pm = pendingMove;
+  pendingMove = null;
+  glassConfirm.classList.remove('show');
+  glassConfirm.setAttribute('aria-hidden','true');
+  if(cancelled && typeof pm.onCancel === 'function') pm.onCancel();
+}
+
+gcOk.addEventListener('click', ()=>{
+  if(!pendingMove) return;
+  const pm = pendingMove;
+  pendingMove = null;
+  glassConfirm.classList.remove('show');
+  glassConfirm.setAttribute('aria-hidden','true');
+  if(typeof pm.onConfirm === 'function') pm.onConfirm();
+});
+gcCancel.addEventListener('click', ()=>closeGlassConfirm(true));
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && pendingMove) closeGlassConfirm(true);
+});
+
+/* ========== MOVIMIENTO DE TAREAS ========== */
 const STATUSES = ['todo','doing','done'];
 
+/**
+ * Punto único de entrada para mover una tarea.
+ * Decide si requiere confirmación de vidrio o si pasa directo.
+ */
+function requestMove(taskId, toCol, opts = {}){
+  const t = state.tasks.find(x=>x.id===taskId);
+  if(!t) return;
+  const fromCol = t.status;
+  if(fromCol === toCol) return;
+
+  // Si hay una confirmación pendiente, la cancelamos antes de evaluar la nueva
+  if(pendingMove) closeGlassConfirm(true);
+
+  const key = `${fromCol}->${toCol}`;
+  const rule = CONFIRM_RULES[key];
+
+  if(rule){
+    openGlassConfirm({
+      message: rule.msg,
+      cancelLabel: rule.cancelLabel,
+      onConfirm: ()=>applyMove(taskId, fromCol, toCol, opts),
+      onCancel: ()=>{
+        // No se toca localStorage ni el estado. Solo feedback opcional.
+        showToast('Movimiento cancelado', '↩️');
+        // Devolver foco a la tarjeta original si existe
+        requestAnimationFrame(()=>{
+          const c = document.querySelector(`.card[data-id="${taskId}"]`);
+          if(c) c.focus();
+        });
+      }
+    });
+  } else {
+    // Otros movimientos (volver atrás, saltos) pasan directo
+    applyMove(taskId, fromCol, toCol, opts);
+  }
+}
+
+function applyMove(taskId, fromCol, toCol, opts){
+  const t = state.tasks.find(x=>x.id===taskId);
+  if(!t) return;
+  // Verificación defensiva: la columna de origen debe coincidir
+  if(t.status !== fromCol) return;
+  t.status = toCol;
+  if(toCol==='done' && !t.completedAt) t.completedAt = Date.now();
+  if(toCol!=='done') t.completedAt = null;
+  save();
+  renderAll();
+  if(opts.focusAfter){
+    requestAnimationFrame(()=>{
+      const c = document.querySelector(`.card[data-id="${taskId}"]`);
+      if(c) c.focus();
+    });
+  }
+}
+
+/* ========== KANBAN RENDER ========== */
 function renderTasks(){
   document.querySelectorAll('.col').forEach(c=>{
     c.querySelectorAll('.card').forEach(x=>x.remove());
@@ -475,7 +653,6 @@ function renderTasks(){
         <button type="button" data-move="right" ${idx===STATUSES.length-1?'disabled':''} aria-label="Mover a columna siguiente">▶</button>
       </div>`;
 
-    // Descripción expandible
     const toggle = card.querySelector('[data-toggle-desc]');
     if(toggle){
       toggle.addEventListener('click', e=>{
@@ -486,7 +663,6 @@ function renderTasks(){
       });
     }
 
-    // Menú 3 puntos
     const menuBtn = card.querySelector('[data-menu-btn]');
     const menu = card.querySelector('[data-menu]');
     menuBtn.addEventListener('click', e=>{
@@ -506,24 +682,33 @@ function renderTasks(){
       openDeleteModal(t.id);
     });
 
-    // Drag & drop
     card.addEventListener('dragstart', e=>{
       e.dataTransfer.setData('text/plain', t.id);
       e.dataTransfer.effectAllowed = 'move';
     });
-    // Botones mover
+
     card.querySelectorAll('[data-move]').forEach(btn=>{
       btn.addEventListener('click', e=>{
         e.stopPropagation();
         const dir = btn.dataset.move==='left' ? -1 : 1;
-        moveTaskByIndex(t.id, dir);
+        const next = idx + dir;
+        if(next < 0 || next >= STATUSES.length) return;
+        requestMove(t.id, STATUSES[next], { focusAfter:true });
       });
     });
-    // Teclado
+
     card.addEventListener('keydown', e=>{
       if(e.target !== card) return;
-      if(e.key==='ArrowLeft'){ e.preventDefault(); moveTaskByIndex(t.id,-1); }
-      if(e.key==='ArrowRight'){ e.preventDefault(); moveTaskByIndex(t.id, 1); }
+      if(e.key==='ArrowLeft'){
+        e.preventDefault();
+        const next = idx - 1;
+        if(next >= 0) requestMove(t.id, STATUSES[next], { focusAfter:true });
+      }
+      if(e.key==='ArrowRight'){
+        e.preventDefault();
+        const next = idx + 1;
+        if(next < STATUSES.length) requestMove(t.id, STATUSES[next], { focusAfter:true });
+      }
     });
     col.appendChild(card);
   });
@@ -542,34 +727,15 @@ document.addEventListener('keydown', e=>{
   }
 });
 
-function moveTaskByIndex(id, dir){
-  const t = state.tasks.find(x=>x.id===id);
-  if(!t) return;
-  const cur = STATUSES.indexOf(t.status);
-  const next = cur + dir;
-  if(next < 0 || next >= STATUSES.length) return;
-  t.status = STATUSES[next];
-  if(t.status==='done' && !t.completedAt) t.completedAt = Date.now();
-  if(t.status!=='done') t.completedAt = null;
-  save(); renderAll();
-  requestAnimationFrame(()=>{
-    const c = document.querySelector(`.card[data-id="${id}"]`);
-    if(c) c.focus();
-  });
-}
-
+/* Drag & Drop: interceptamos en drop, no aplicamos directo */
 document.querySelectorAll('.col').forEach(col=>{
   col.addEventListener('dragover', e=>{ e.preventDefault(); col.classList.add('drag-over'); });
   col.addEventListener('dragleave', ()=>col.classList.remove('drag-over'));
   col.addEventListener('drop', e=>{
     e.preventDefault(); col.classList.remove('drag-over');
     const id = e.dataTransfer.getData('text/plain');
-    const t = state.tasks.find(x=>x.id===id);
-    if(!t) return;
-    t.status = col.dataset.status;
-    if(t.status==='done' && !t.completedAt) t.completedAt = Date.now();
-    if(t.status!=='done') t.completedAt = null;
-    save(); renderAll();
+    if(!id) return;
+    requestMove(id, col.dataset.status, { focusAfter:true });
   });
 });
 
@@ -605,7 +771,6 @@ function openEditModal(id){
   document.getElementById('editPrio').value = t.priority || 'mid';
   document.getElementById('editStatus').value = t.status || 'todo';
 
-  // Materia
   if(SUBJECT_OPTIONS.includes(t.subject)){
     editSubject.value = t.subject;
     editCustomLabel.style.display = 'none';
@@ -620,7 +785,6 @@ function openEditModal(id){
     editCustomInput.value = '';
   }
 
-  // Fecha
   if(t.dueDate){
     document.getElementById('editWeekday').value = t.dueDate.weekday || '';
     document.getElementById('editDay').value = String(t.dueDate.day).padStart(2,'0');
@@ -675,8 +839,11 @@ editForm.addEventListener('submit', e=>{
   t.description = document.getElementById('editDesc').value.trim();
   t.dueDate = dueDate;
   t.priority = document.getElementById('editPrio').value;
+
   const newStatus = document.getElementById('editStatus').value;
   if(newStatus !== t.status){
+    // El cambio de estado desde el modal no pasa por la confirmación de vidrio:
+    // es una acción explícita dentro de un formulario de edición.
     t.status = newStatus;
     if(t.status==='done' && !t.completedAt) t.completedAt = Date.now();
     if(t.status!=='done') t.completedAt = null;
