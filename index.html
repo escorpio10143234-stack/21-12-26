@@ -29,22 +29,48 @@
   .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
   .panel h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 12px}
 
+  /* Inputs y selects estilizados (dark/light) */
+  input, select, textarea{
+    width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);
+    background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;
+  }
+  input:focus, select:focus, textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  select{
+    appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%239aa0c3' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;
+  }
+  [data-theme="light"] select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%236b7190' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  }
+  textarea{resize:vertical;min-height:56px}
+
   /* Pomodoro */
   .timer{font-size:64px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
   .timer.focus{color:var(--accent)}
   .timer.break{color:var(--accent2)}
   .timer-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-  .task-select{width:100%;padding:8px;border-radius:10px;background:var(--bg);color:var(--text);
-               border:1px solid var(--border);margin-bottom:10px}
+  .task-select{width:100%;margin-bottom:10px}
   .cycle-info{text-align:center;color:var(--muted);font-size:13px;margin-top:8px}
 
   /* Ajustes manuales */
   .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   .settings-grid label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);gap:4px}
-  .settings-grid input{width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);
-                       background:var(--bg);color:var(--text);font-size:13px}
   .settings-actions{display:flex;gap:6px;margin-top:8px}
   .settings-actions button{flex:1;font-size:13px;padding:6px}
+
+  /* Formulario de nueva tarea */
+  .task-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .task-form .full{grid-column:1/-1}
+  .task-form label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);gap:4px}
+  .task-form .row{display:flex;gap:6px;align-items:flex-end}
+  .task-form .row > *{flex:1}
+  .task-form .row .year{flex:0 0 auto;display:flex;align-items:center;color:var(--muted);font-size:12px;padding-bottom:8px}
+  .task-form .date-block{display:flex;gap:6px;align-items:flex-end}
+  .task-form .date-block input{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+  .task-form .date-block .year{flex:0 0 auto;display:flex;align-items:center;color:var(--muted);font-size:12px;padding-bottom:8px}
+  .task-form .actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+  @media(max-width:600px){.task-form{grid-template-columns:1fr}}
 
   /* Kanban */
   .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -58,21 +84,23 @@
   .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .card.flash{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(34,211,238,.25);animation:flash .8s ease}
   @keyframes flash{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+  .card .title{font-weight:600;margin-bottom:4px}
+  .card .desc{font-size:12px;color:var(--muted);line-height:1.35;white-space:pre-wrap;
+              display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .desc.expanded{-webkit-line-clamp:unset;overflow:visible}
+  .card .desc-toggle{background:none;border:none;color:var(--accent);padding:0;font-size:11px;margin-top:2px}
   .card .meta{display:flex;gap:6px;margin-top:6px;font-size:11px;flex-wrap:wrap;align-items:center}
   .tag{padding:2px 7px;border-radius:999px;background:rgba(124,92,255,.15);color:var(--accent)}
   .prio-high{background:rgba(255,92,122,.15);color:var(--danger)}
   .prio-mid{background:rgba(255,193,7,.15);color:#ffc107}
   .prio-low{background:rgba(34,211,238,.15);color:var(--accent2)}
+  .card .date-tag{color:var(--muted);font-size:11px}
   .card .time{color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
   .card .time.bump{color:var(--accent2);font-weight:700;animation:bump .9s ease}
   @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
   .card-actions{display:flex;gap:4px;margin-top:8px}
   .card-actions button{flex:1;padding:4px;font-size:12px;border-radius:8px;background:var(--bg)}
   .card-actions button:disabled{opacity:.3;cursor:default}
-  .add-task{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-  .add-task input,.add-task select{padding:8px;border-radius:10px;border:1px solid var(--border);
-        background:var(--bg);color:var(--text);font-size:13px}
-  .add-task input{flex:1;min-width:120px}
 
   /* Fullscreen */
   body.focus-mode main > *:not(.pomodoro){display:none}
@@ -120,18 +148,10 @@
     <div class="cycle-info" id="cycleInfo">Ciclo 1/4 · Enfoque 25min</div>
 
     <div class="settings-grid">
-      <label>Enfoque (min)
-        <input type="number" id="focusMin" min="1" max="120" value="25">
-      </label>
-      <label>Descanso (min)
-        <input type="number" id="breakMin" min="1" max="60" value="5">
-      </label>
-      <label>Descanso largo (min)
-        <input type="number" id="longBreakMin" min="1" max="60" value="15">
-      </label>
-      <label>Ciclos
-        <input type="number" id="cycles" min="1" max="12" value="4">
-      </label>
+      <label>Enfoque (min)<input type="number" id="focusMin" min="1" max="120" value="25"></label>
+      <label>Descanso (min)<input type="number" id="breakMin" min="1" max="60" value="5"></label>
+      <label>Descanso largo (min)<input type="number" id="longBreakMin" min="1" max="60" value="15"></label>
+      <label>Ciclos<input type="number" id="cycles" min="1" max="12" value="4"></label>
     </div>
     <div class="settings-actions">
       <button id="applySettings" class="primary">Aplicar ajustes</button>
@@ -140,16 +160,70 @@
 
   <section class="panel">
     <h2>Tablero de tareas</h2>
-    <div class="add-task">
-      <input id="taskTitle" placeholder="Nueva tarea...">
-      <select id="taskCat">
-        <option>Colegio</option><option>Proyecto</option><option>Personal</option>
-      </select>
-      <select id="taskPrio">
-        <option value="high">Alta</option><option value="mid" selected>Media</option><option value="low">Baja</option>
-      </select>
-      <button class="primary" id="addTaskBtn">+ Añadir</button>
-    </div>
+
+    <form class="task-form" id="taskForm" autocomplete="off">
+      <label>Materia
+        <select id="taskSubject">
+          <option value="">— Selecciona —</option>
+          <option>Matemáticas</option>
+          <option>Literatura</option>
+          <option>C. Sociales</option>
+          <option>Biología</option>
+          <option>Física</option>
+          <option>Química</option>
+          <option>E. Física</option>
+          <option>Inglés</option>
+          <option>Filosofía</option>
+          <option>Música</option>
+          <option>A. Plásticas</option>
+          <option>Valores</option>
+          <option value="__custom__">Personalizado</option>
+        </select>
+      </label>
+      <label id="customSubjectLabel" style="display:none">Materia personalizada
+        <input type="text" id="taskCustomSubject" placeholder="Escribe la materia">
+      </label>
+
+      <label class="full">Nombre de tarea
+        <input type="text" id="taskTitle" placeholder="Nombre de tarea" required>
+      </label>
+
+      <label class="full">Descripción
+        <textarea id="taskDesc" placeholder="Descripción (cómo hacer la tarea, pasos, materiales...)"></textarea>
+      </label>
+
+      <label>Día de presentación
+        <select id="taskWeekday">
+          <option value="">— Día —</option>
+          <option>Lunes</option>
+          <option>Martes</option>
+          <option>Miércoles</option>
+          <option>Jueves</option>
+          <option>Viernes</option>
+        </select>
+      </label>
+
+      <label>Fecha
+        <div class="date-block">
+          <input type="text" id="taskDay" inputmode="numeric" maxlength="2" placeholder="dd">
+          <input type="text" id="taskMonth" inputmode="numeric" maxlength="2" placeholder="mm">
+          <span class="year">/ 27</span>
+        </div>
+      </label>
+
+      <label>Prioridad
+        <select id="taskPrio">
+          <option value="high">Alta</option>
+          <option value="mid" selected>Media</option>
+          <option value="low">Baja</option>
+        </select>
+      </label>
+
+      <div class="actions">
+        <button type="submit" class="primary" id="addTaskBtn">+ Añadir</button>
+      </div>
+    </form>
+
     <div class="kanban">
       <div class="col" data-status="todo"><h3>Pendiente</h3></div>
       <div class="col" data-status="doing"><h3>En proceso</h3></div>
@@ -182,12 +256,34 @@ const DEFAULT = {
 let state = load();
 
 function load(){
-  try{ return {...DEFAULT, ...JSON.parse(localStorage.getItem(KEY)||'{}')}; }
-  catch{ return structuredClone(DEFAULT); }
+  try{
+    const raw = JSON.parse(localStorage.getItem(KEY)||'{}');
+    const merged = {...DEFAULT, ...raw};
+    merged.settings = {...DEFAULT.settings, ...(raw.settings||{})};
+    merged.tasks = (merged.tasks||[]).map(migrateTask);
+    return merged;
+  }catch{ return structuredClone(DEFAULT); }
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
 function todayStr(){ return new Date().toISOString().slice(0,10); }
 function uid(){ return Math.random().toString(36).slice(2,9); }
+
+/* Migración segura de tareas viejas */
+function migrateTask(t){
+  const out = {...t};
+  // category -> subject (si no existe subject)
+  if(out.subject === undefined){
+    out.subject = out.category || '';
+  }
+  if(out.description === undefined) out.description = '';
+  if(out.dueDate === undefined) out.dueDate = null; // {weekday,day,month,year}
+  if(out.timeSpent === undefined) out.timeSpent = 0;
+  if(out.completedAt === undefined) out.completedAt = null;
+  if(out.status === undefined) out.status = 'todo';
+  if(out.priority === undefined) out.priority = 'mid';
+  if(out.createdAt === undefined) out.createdAt = Date.now();
+  return out;
+}
 
 /* ========== TOASTS ========== */
 const toastContainer = document.getElementById('toastContainer');
@@ -279,7 +375,6 @@ function finishPhase(){
     save(); renderTasks(); renderStats();
   }
   playFinishSound();
-  // Cambiar fase
   if(timer.mode==='focus'){
     if(timer.cycle >= state.settings.cycles){
       timer.mode='longBreak'; timer.cycle=1;
@@ -339,7 +434,6 @@ document.getElementById('applySettings').onclick = ()=>{
   state.settings.cycles       = parse(settingsInputs.cycles, 1, 12);
   loadSettingsToInputs();
   save();
-  // Si el timer no está corriendo, reiniciar la fase actual con la nueva duración
   if(!timer.running){
     timer.remaining = phaseDuration(timer.mode);
     if(timer.cycle > state.settings.cycles) timer.cycle = state.settings.cycles;
@@ -347,6 +441,85 @@ document.getElementById('applySettings').onclick = ()=>{
   renderTimer();
   showToast('Ajustes aplicados', '⚙️');
 };
+
+/* ========== FORMULARIO NUEVA TAREA ========== */
+const taskForm = document.getElementById('taskForm');
+const subjectSelect = document.getElementById('taskSubject');
+const customSubjectLabel = document.getElementById('customSubjectLabel');
+const customSubjectInput = document.getElementById('taskCustomSubject');
+
+subjectSelect.addEventListener('change', ()=>{
+  if(subjectSelect.value === '__custom__'){
+    customSubjectLabel.style.display = 'flex';
+    customSubjectInput.focus();
+  } else {
+    customSubjectLabel.style.display = 'none';
+    customSubjectInput.value = '';
+  }
+});
+
+function validateDate(dayStr, monthStr){
+  const day = parseInt(dayStr,10);
+  const month = parseInt(monthStr,10);
+  if(isNaN(day) || day<1 || day>31) return {ok:false, msg:'Día inválido (1-31)'};
+  if(isNaN(month) || month<1 || month>12) return {ok:false, msg:'Mes inválido (1-12)'};
+  return {ok:true, day, month};
+}
+
+taskForm.addEventListener('submit', e=>{
+  e.preventDefault();
+
+  const title = document.getElementById('taskTitle').value.trim();
+  if(!title){ showToast('Falta el nombre de la tarea', '⚠️'); return; }
+
+  // Materia
+  let subject = subjectSelect.value;
+  if(subject === '__custom__'){
+    subject = customSubjectInput.value.trim();
+    if(!subject){ showToast('Escribe la materia personalizada', '⚠️'); return; }
+  }
+  if(!subject){ showToast('Selecciona una materia', '⚠️'); return; }
+
+  // Fecha
+  const weekday = document.getElementById('taskWeekday').value || null;
+  const dayStr = document.getElementById('taskDay').value.trim();
+  const monthStr = document.getElementById('taskMonth').value.trim();
+  let dueDate = null;
+  if(weekday || dayStr || monthStr){
+    if(!weekday || !dayStr || !monthStr){
+      showToast('Completa día y fecha (o déjalo todo vacío)', '⚠️');
+      return;
+    }
+    const v = validateDate(dayStr, monthStr);
+    if(!v.ok){ showToast(v.msg, '⚠️'); return; }
+    dueDate = { weekday, day:v.day, month:v.month, year:27 };
+  }
+
+  const desc = document.getElementById('taskDesc').value.trim();
+  const priority = document.getElementById('taskPrio').value;
+
+  state.tasks.push({
+    id: uid(),
+    title,
+    subject,
+    description: desc,
+    dueDate,
+    priority,
+    status:'todo',
+    timeSpent:0,
+    createdAt:Date.now(),
+    completedAt:null
+  });
+
+  // Reset form
+  taskForm.reset();
+  subjectSelect.value = '';
+  customSubjectLabel.style.display = 'none';
+  customSubjectInput.value = '';
+  save();
+  renderTasks();
+  showToast('Tarea añadida', '✅');
+});
 
 /* ========== KANBAN ========== */
 const STATUSES = ['todo','doing','done'];
@@ -361,24 +534,46 @@ function renderTasks(){
     card.tabIndex = 0;
     card.setAttribute('role','listitem');
     card.setAttribute('aria-label', `Tarea ${t.title}`);
+
     const mins = Math.round((t.timeSpent||0)/60);
     const idx = STATUSES.indexOf(t.status);
+    const dateLabel = t.dueDate
+      ? `${t.dueDate.weekday} · ${String(t.dueDate.day).padStart(2,'0')}/${String(t.dueDate.month).padStart(2,'0')}/${t.dueDate.year}`
+      : '';
+    const descHtml = t.description
+      ? `<div class="desc" data-desc>${escapeHtml(t.description)}</div>
+         <button type="button" class="desc-toggle" data-toggle-desc>ver más</button>`
+      : '';
+
     card.innerHTML = `
-      <div>${escapeHtml(t.title)}</div>
+      <div class="title">${escapeHtml(t.title)}</div>
+      ${descHtml}
       <div class="meta">
-        <span class="tag">${t.category}</span>
+        <span class="tag">${escapeHtml(t.subject||'Sin materia')}</span>
         <span class="tag prio-${t.priority}">${prioLabel(t.priority)}</span>
+        ${dateLabel ? `<span class="date-tag">📅 ${escapeHtml(dateLabel)}</span>` : ''}
         <span class="time">${mins}min</span>
       </div>
       <div class="card-actions">
-        <button data-move="left"  ${idx===0?'disabled':''} aria-label="Mover a columna anterior">◀</button>
-        <button data-move="right" ${idx===STATUSES.length-1?'disabled':''} aria-label="Mover a columna siguiente">▶</button>
+        <button type="button" data-move="left"  ${idx===0?'disabled':''} aria-label="Mover a columna anterior">◀</button>
+        <button type="button" data-move="right" ${idx===STATUSES.length-1?'disabled':''} aria-label="Mover a columna siguiente">▶</button>
       </div>`;
+
+    // Descripción expandible
+    const toggle = card.querySelector('[data-toggle-desc]');
+    if(toggle){
+      toggle.addEventListener('click', e=>{
+        e.stopPropagation();
+        const d = card.querySelector('[data-desc]');
+        const expanded = d.classList.toggle('expanded');
+        toggle.textContent = expanded ? 'ver menos' : 'ver más';
+      });
+    }
+
     card.addEventListener('dragstart', e=>{
       e.dataTransfer.setData('text/plain', t.id);
       e.dataTransfer.effectAllowed = 'move';
     });
-    // Botones de movimiento
     card.querySelectorAll('[data-move]').forEach(btn=>{
       btn.addEventListener('click', e=>{
         e.stopPropagation();
@@ -386,7 +581,6 @@ function renderTasks(){
         moveTaskByIndex(t.id, dir);
       });
     });
-    // Atajos de teclado sobre la tarjeta
     card.addEventListener('keydown', e=>{
       if(e.target !== card) return;
       if(e.key==='ArrowLeft'){ e.preventDefault(); moveTaskByIndex(t.id,-1); }
@@ -406,7 +600,6 @@ function moveTaskByIndex(id, dir){
   if(t.status==='done' && !t.completedAt) t.completedAt = Date.now();
   if(t.status!=='done') t.completedAt = null;
   save(); renderTasks(); renderStats();
-  // Devolver foco a la tarjeta movida (accesibilidad)
   requestAnimationFrame(()=>{
     const c = document.querySelector(`.card[data-id="${id}"]`);
     if(c) c.focus();
@@ -430,25 +623,13 @@ document.querySelectorAll('.col').forEach(col=>{
   });
 });
 
-document.getElementById('addTaskBtn').onclick = ()=>{
-  const title = document.getElementById('taskTitle').value.trim();
-  if(!title) return;
-  state.tasks.push({
-    id:uid(), title, status:'todo',
-    category: document.getElementById('taskCat').value,
-    priority: document.getElementById('taskPrio').value,
-    timeSpent:0, createdAt:Date.now(), completedAt:null
-  });
-  document.getElementById('taskTitle').value='';
-  save(); renderTasks();
-};
-
 function renderTaskSelect(){
   const cur = state.settings.activeTaskId || '';
   taskSelect.innerHTML = '<option value="">— Sin tarea —</option>' +
-    state.tasks.filter(t=>t.status!=='done').map(t=>
-      `<option value="${t.id}" ${t.id===cur?'selected':''}>${escapeHtml(t.title)}</option>`
-    ).join('');
+    state.tasks.filter(t=>t.status!=='done').map(t=>{
+      const label = t.subject ? `${t.subject} · ${t.title}` : t.title;
+      return `<option value="${t.id}" ${t.id===cur?'selected':''}>${escapeHtml(label)}</option>`;
+    }).join('');
 }
 taskSelect.onchange = ()=>{
   state.settings.activeTaskId = taskSelect.value || null;
