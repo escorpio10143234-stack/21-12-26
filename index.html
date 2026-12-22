@@ -16,6 +16,69 @@
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);transition:.2s}
+  body.splash-active{overflow:hidden}
+
+  /* ===== Splash screen ===== */
+  #splash{
+    position:fixed;inset:0;z-index:1000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px;text-align:center;overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(124,92,255,.22), transparent 55%),
+      radial-gradient(circle at 70% 75%, rgba(34,211,238,.16), transparent 55%),
+      linear-gradient(160deg, var(--bg), var(--panel));
+    color:var(--text);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+    animation:splashOut .5s ease 1.65s forwards;
+  }
+  [data-theme="light"] #splash{
+    background:
+      radial-gradient(circle at 50% 30%, rgba(91,61,245,.14), transparent 55%),
+      radial-gradient(circle at 70% 75%, rgba(14,165,183,.12), transparent 55%),
+      linear-gradient(160deg, var(--bg), #ffffff);
+  }
+  #splash.leaving{animation:splashOut .5s ease forwards}
+  #splash .splash-icon{
+    font-size:clamp(64px, 14vw, 96px);line-height:1;margin-bottom:18px;
+    filter:drop-shadow(0 8px 22px rgba(124,92,255,.35));
+    opacity:0;transform:scale(.85);
+    animation:iconIn .55s cubic-bezier(.2,.8,.3,1.1) 0s forwards;
+  }
+  #splash .splash-title{
+    font-size:clamp(26px, 5.5vw, 38px);font-weight:800;letter-spacing:.4px;margin:0;
+    opacity:0;transform:translateY(14px);
+    animation:fadeUp .55s ease .2s forwards;
+  }
+  #splash .splash-sub{
+    font-size:clamp(14px, 2.6vw, 17px);font-weight:400;color:var(--muted);
+    margin:8px 0 0;letter-spacing:.3px;
+    opacity:0;transform:translateY(14px);
+    animation:fadeUp .55s ease .28s forwards;
+  }
+  #splash .splash-note{
+    position:absolute;left:0;right:0;bottom:clamp(24px, 5vh, 48px);
+    font-size:12px;color:var(--muted);opacity:0;letter-spacing:.4px;
+    animation:fadeIn .5s ease .45s forwards;
+  }
+  @keyframes iconIn{
+    to{opacity:1;transform:scale(1)}
+  }
+  @keyframes fadeUp{
+    to{opacity:1;transform:translateY(0)}
+  }
+  @keyframes fadeIn{
+    to{opacity:.85}
+  }
+  @keyframes splashOut{
+    to{opacity:0;transform:scale(1.04);filter:blur(8px);visibility:hidden}
+  }
+  @media (prefers-reduced-motion: reduce){
+    #splash, #splash .splash-icon, #splash .splash-title, #splash .splash-sub, #splash .splash-note{
+      animation:none !important;opacity:1 !important;transform:none !important;
+    }
+  }
+
   header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--panel)}
   h1{font-size:18px;margin:0;letter-spacing:.3px}
   .header-actions{display:flex;gap:8px;align-items:center}
@@ -30,7 +93,6 @@
   .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
   .panel h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 12px}
 
-  /* Inputs y selects */
   input, select, textarea{
     width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);
     background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;
@@ -46,12 +108,8 @@
   }
   textarea{resize:vertical;min-height:56px}
 
-  /* Panel desplegable del formulario */
-  .task-form-panel{
-    overflow:hidden;max-height:0;opacity:0;
-    transition:max-height .35s ease, opacity .25s ease, margin .25s ease;
-    margin:0;
-  }
+  .task-form-panel{overflow:hidden;max-height:0;opacity:0;
+    transition:max-height .35s ease, opacity .25s ease, margin .25s ease;margin:0;}
   .task-form-panel.open{max-height:900px;opacity:1;margin-bottom:4px}
   .task-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .task-form .full{grid-column:1/-1}
@@ -62,7 +120,6 @@
   .task-form .actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
   @media(max-width:600px){.task-form{grid-template-columns:1fr}}
 
-  /* Kanban */
   .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   @media(max-width:800px){.kanban{grid-template-columns:1fr}}
   .col{background:var(--bg);border:1px dashed var(--border);border-radius:12px;padding:10px;min-height:220px}
@@ -91,7 +148,6 @@
   .card-actions button{flex:1;padding:4px;font-size:12px;border-radius:8px;background:var(--bg)}
   .card-actions button:disabled{opacity:.3;cursor:default}
 
-  /* Menú 3 puntos */
   .menu-wrap{position:absolute;top:6px;right:6px;z-index:5}
   .menu-btn{background:transparent;border:none;color:var(--muted);font-size:16px;line-height:1;
             padding:4px 6px;border-radius:8px;cursor:pointer}
@@ -105,14 +161,12 @@
   .menu-dropdown button:hover{background:var(--bg)}
   .menu-dropdown button.danger-item{color:var(--danger)}
 
-  /* Stats */
   .stats{display:flex;gap:12px;flex-wrap:wrap}
   .stat{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--border);
         border-radius:12px;padding:12px;text-align:center}
   .stat b{display:block;font-size:22px}
   .stat span{font-size:12px;color:var(--muted)}
 
-  /* Doughnut */
   .donut-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:14px;
               background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px}
   .donut-canvas-box{position:relative;width:180px;height:180px;flex:0 0 auto}
@@ -132,7 +186,6 @@
     .donut-legend{width:100%}
   }
 
-  /* Horario semanal */
   .schedule-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
   .schedule-head h2{margin:0}
   .schedule-head .actions{display:flex;gap:6px}
@@ -179,7 +232,6 @@
   .schedule-modal h3{margin:0 0 4px;font-size:16px}
   .schedule-modal .subtitle{color:var(--muted);font-size:12px;margin:0 0 14px}
 
-  /* Modales generales */
   .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;
                   align-items:center;justify-content:center;z-index:50;padding:16px}
   .modal-backdrop.open{display:flex}
@@ -189,7 +241,6 @@
   .modal .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
   .modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
 
-  /* Toast */
   .toast-container{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:100}
   .toast{background:var(--panel);border:1px solid var(--accent2);color:var(--text);
          padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.3);
@@ -199,7 +250,6 @@
   .toast.out{animation:slideOut .25s ease forwards}
   @keyframes slideOut{to{transform:translateX(120%);opacity:0}}
 
-  /* Glass confirm */
   .glass-confirm{
     position:fixed;left:50%;bottom:24px;transform:translate(-50%, 140%);
     z-index:200;pointer-events:auto;
@@ -251,7 +301,16 @@
   [data-theme="light"] .glass-confirm .gc-actions button.gc-cancel{color:#b02a45}
 </style>
 </head>
-<body>
+<body class="splash-active">
+
+<!-- ===== Splash / Bienvenida ===== -->
+<div id="splash" role="status" aria-label="Bienvenida">
+  <div class="splash-icon" aria-hidden="true">📚</div>
+  <h1 class="splash-title">Study · Tareas</h1>
+  <p class="splash-sub">Ordena tus tareas</p>
+  <p class="splash-note">Hecho para el día a día escolar</p>
+</div>
+
 <header>
   <h1>📚 Study · Tareas</h1>
   <div class="header-actions">
@@ -261,7 +320,6 @@
 </header>
 
 <main>
-  <!-- Formulario desplegable (oculto por defecto) -->
   <section id="taskFormPanel" style="padding:0;border:none;background:transparent">
     <div class="task-form-panel" id="taskFormWrap">
       <div class="panel" style="border:1px solid var(--border);border-radius:var(--radius);padding:16px">
@@ -314,7 +372,6 @@
     </div>
   </section>
 
-  <!-- 1° Horario semanal -->
   <section class="panel" id="schedulePanel" style="display:none">
     <div class="schedule-head">
       <h2>Horario semanal</h2>
@@ -326,7 +383,6 @@
     <div id="scheduleView"></div>
   </section>
 
-  <!-- 2° Tablero -->
   <section class="panel">
     <h2>Tablero de tareas</h2>
     <div class="kanban">
@@ -336,7 +392,6 @@
     </div>
   </section>
 
-  <!-- 3° Resumen + Doughnut -->
   <section class="panel">
     <h2>Resumen</h2>
     <div class="stats">
@@ -482,7 +537,7 @@ function migrateTask(t){
   if(out.description === undefined) out.description = '';
   if(out.dueDate === undefined) out.dueDate = null;
   if(out.status === undefined) out.status = 'todo';
-  if(out.priority === undefined) out.priority = 'mid'; // legacy
+  if(out.priority === undefined) out.priority = 'mid';
   if(out.createdAt === undefined) out.createdAt = Date.now();
   if(out.completedAt === undefined) out.completedAt = null;
   return out;
@@ -517,20 +572,11 @@ function validateDate(dayStr, monthStr){
 }
 
 /* ========== PRÓXIMO DÍA SEGÚN HORARIO ========== */
-/**
- * Día actual como índice escolar: L=0..V=4. Sáb/Dom → -1.
- */
 function todayLocalIdx(){
-  const jsDay = new Date().getDay(); // 0=Dom,1=Lun,...6=Sáb
+  const jsDay = new Date().getDay();
   if(jsDay === 0 || jsDay === 6) return -1;
   return jsDay - 1;
 }
-
-/**
- * Devuelve array de índices de día en orden de búsqueda cíclica desde hoy.
- * - L–V: [hoy+1, hoy+2, ..., hoy+5] mod 5 (incluye el propio día al final)
- * - Sáb/Dom: [0,1,2,3,4]
- */
 function searchOrder(){
   const today = todayLocalIdx();
   if(today === -1) return [0,1,2,3,4];
@@ -538,12 +584,6 @@ function searchOrder(){
   for(let i=1;i<=5;i++) out.push((today + i) % 5);
   return out;
 }
-
-/**
- * Dado el subject, busca en state.schedule el próximo (día, periodo).
- * Devuelve { found, dayName, dayIdx, period, rank } donde rank=0 es el más próximo.
- * Si no hay horario o la materia no está, found=false, rank=99.
- */
 function nextClassForSubject(subject){
   if(!state.schedule || !subject){
     return { found:false, dayName:'', dayIdx:-1, period:99, rank:99 };
@@ -555,7 +595,6 @@ function nextClassForSubject(subject){
     const dayName = DAYS[dayIdx];
     const dayMap = s[dayName];
     if(!dayMap) continue;
-    // Buscar periodo más temprano en ese día
     let bestP = Infinity;
     for(const p of PERIODS){
       if(dayMap[p] === subject && p < bestP) bestP = p;
@@ -566,7 +605,6 @@ function nextClassForSubject(subject){
   }
   return { found:false, dayName:'', dayIdx:-1, period:99, rank:99 };
 }
-
 function dueTimestamp(task){
   if(!task.dueDate) return Infinity;
   const { day, month, year } = task.dueDate;
@@ -574,14 +612,6 @@ function dueTimestamp(task){
   const y = 2000 + (year || 27);
   return new Date(y, month-1, day).getTime();
 }
-
-/**
- * Ordena tareas por:
- * 1) próximo día según horario (rank 0..4, o 99 sin horario)
- * 2) periodo más temprano ese día (1..7)
- * 3) fecha opcional más próxima
- * 4) createdAt
- */
 function sortTasks(tasks){
   return [...tasks].sort((a,b)=>{
     const na = nextClassForSubject(a.subject);
@@ -593,14 +623,14 @@ function sortTasks(tasks){
     return (a.createdAt||0) - (b.createdAt||0);
   });
 }
-
-/* Etiqueta de urgencia/estado según próximo día */
 function nextClassLabel(subject){
   const n = nextClassForSubject(subject);
   if(!n.found) return { text:'Sin horario', cls:'urgency-nohorario' };
   const periodLbl = `${n.period}° periodo`;
-  const prefix = n.rank === 0 ? 'Próx' : (n.rank === 1 ? 'Próx' : 'Próx');
-  return { text:`${prefix}: ${n.dayName} · ${periodLbl}`, cls: n.rank===0 ? 'urgency-hoy' : (n.rank===1 ? 'urgency-manana' : 'urgency-proximo') };
+  return {
+    text:`Próx: ${n.dayName} · ${periodLbl}`,
+    cls: n.rank===0 ? 'urgency-hoy' : (n.rank===1 ? 'urgency-manana' : 'urgency-proximo')
+  };
 }
 
 /* ========== HORARIO SEMANAL ========== */
@@ -728,7 +758,7 @@ scheduleSaveBtn.addEventListener('click', ()=>{
   save();
   closeScheduleModal();
   renderScheduleView();
-  renderTasks(); // reordenar con nuevo horario
+  renderTasks();
   showToast(editorMode==='onboarding'?'Horario guardado':'Horario actualizado', '📅');
 });
 
@@ -786,7 +816,6 @@ subjectSelect.addEventListener('change', ()=>{
 taskForm.addEventListener('submit', e=>{
   e.preventDefault();
 
-  // 1) Materia
   let subject = subjectSelect.value;
   if(subject === '__custom__'){
     subject = customSubjectInput.value.trim();
@@ -794,15 +823,12 @@ taskForm.addEventListener('submit', e=>{
   }
   if(!subject){ showToast('Selecciona una materia', '⚠️'); return; }
 
-  // 2) Nombre
   const title = document.getElementById('taskTitle').value.trim();
   if(!title){ showToast('Falta el nombre de la tarea', '⚠️'); return; }
 
-  // 3) Descripción
   const desc = document.getElementById('taskDesc').value.trim();
   if(!desc){ showToast('Añade una descripción', '⚠️'); return; }
 
-  // Fecha opcional
   const dayStr = document.getElementById('taskDay').value.trim();
   const monthStr = document.getElementById('taskMonth').value.trim();
   let dueDate = null;
@@ -1253,6 +1279,47 @@ function applyTheme(){
     state.settings.theme==='dark'?'🌙 Tema':'☀️ Tema';
 }
 
+/* ========== SPLASH / BIENVENIDA ========== */
+const splash = document.getElementById('splash');
+let splashFinished = false;
+
+function finishSplash(){
+  if(splashFinished) return;
+  splashFinished = true;
+  document.body.classList.remove('splash-active');
+  if(splash){
+    splash.classList.add('leaving');
+    // Quitar del DOM tras la animación de salida
+    setTimeout(()=>{ if(splash && splash.parentNode) splash.parentNode.removeChild(splash); }, 520);
+  }
+  // Onboarding del horario DESPUÉS de la intro
+  if(!state.schedule){
+    openScheduleEditor('onboarding');
+  }
+}
+
+function initSplash(){
+  if(!splash){ // ya fue eliminado (p. ej. re-init)
+    if(!state.schedule) openScheduleEditor('onboarding');
+    return;
+  }
+  // Reduced motion → salto inmediato
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){
+    // Aún así esperamos un tick para que se pinte la app
+    requestAnimationFrame(finishSplash);
+    return;
+  }
+  // Salida automática a los ~2.15s (coincide con la animación CSS de 1.65s + 0.5s)
+  const autoTimer = setTimeout(finishSplash, 2150);
+  // Salto por clic o Escape
+  const skip = ()=>{ clearTimeout(autoTimer); finishSplash(); };
+  splash.addEventListener('click', skip, { once:true });
+  document.addEventListener('keydown', function onKey(e){
+    if(e.key === 'Escape'){ document.removeEventListener('keydown', onKey); skip(); }
+  });
+}
+
 /* ========== INIT ========== */
 function renderAll(){
   applyTheme();
@@ -1263,9 +1330,8 @@ function renderAll(){
 renderAll();
 window.addEventListener('resize', ()=>renderStats());
 
-if(!state.schedule){
-  openScheduleEditor('onboarding');
-}
+// La intro se muestra al cargar/refrescar; ella decide cuándo abrir el onboarding.
+initSplash();
 </script>
 </body>
 </html>
