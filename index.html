@@ -1,221 +1,369 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>📚 Study · Tareas</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body class="splash-active">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>📚 Study · Tareas</title>
+<style>
+  :root{
+    --bg:#0f1220; --panel:#181c2f; --text:#e8eaf6; --muted:#9aa0c3;
+    --accent:#7c5cff; --accent2:#22d3ee; --danger:#ff5c7a;
+    --border:#262b45; --radius:14px;
+    --warn:#ffc107; --ok:#22c55e;
+  }
+  [data-theme="light"]{
+    --bg:#f5f7ff; --panel:#ffffff; --text:#1a1d2e; --muted:#6b7190;
+    --accent:#5b3df5; --accent2:#0ea5b7; --border:#e2e6f3;
+    --warn:#b45309; --ok:#15803d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);transition:.2s}
+  body.splash-active{overflow:hidden}
 
-  <!-- ===== Splash / Bienvenida ===== -->
-  <div id="splash" role="status" aria-label="Bienvenida">
-    <div class="splash-icon" aria-hidden="true">📚</div>
-    <h1 class="splash-title">Study · Tareas</h1>
-    <p class="splash-sub">Ordena tus tareas</p>
-    <p class="splash-note">Hecho para el día a día escolar</p>
-  </div>
+  /* ===== Splash ===== */
+  #splash{
+    position:fixed;inset:0;z-index:1000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px;text-align:center;overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(124,92,255,.22), transparent 55%),
+      radial-gradient(circle at 70% 75%, rgba(34,211,238,.16), transparent 55%),
+      linear-gradient(160deg, var(--bg), var(--panel));
+    color:var(--text);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    animation:splashOut .5s ease 1.65s forwards;
+  }
+  [data-theme="light"] #splash{
+    background:
+      radial-gradient(circle at 50% 30%, rgba(91,61,245,.14), transparent 55%),
+      radial-gradient(circle at 70% 75%, rgba(14,165,183,.12), transparent 55%),
+      linear-gradient(160deg, var(--bg), #ffffff);
+  }
+  #splash.leaving{animation:splashOut .5s ease forwards}
+  #splash .splash-icon{font-size:clamp(64px,14vw,96px);line-height:1;margin-bottom:18px;
+    filter:drop-shadow(0 8px 22px rgba(124,92,255,.35));
+    opacity:0;transform:scale(.85);animation:iconIn .55s cubic-bezier(.2,.8,.3,1.1) 0s forwards;}
+  #splash .splash-title{font-size:clamp(26px,5.5vw,38px);font-weight:800;letter-spacing:.4px;margin:0;
+    opacity:0;transform:translateY(14px);animation:fadeUp .55s ease .2s forwards;}
+  #splash .splash-sub{font-size:clamp(14px,2.6vw,17px);font-weight:400;color:var(--muted);
+    margin:8px 0 0;letter-spacing:.3px;opacity:0;transform:translateY(14px);
+    animation:fadeUp .55s ease .28s forwards;}
+  #splash .splash-note{position:absolute;left:0;right:0;bottom:clamp(24px,5vh,48px);
+    font-size:12px;color:var(--muted);opacity:0;letter-spacing:.4px;
+    animation:fadeIn .5s ease .45s forwards;}
+  @keyframes iconIn{to{opacity:1;transform:scale(1)}}
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{to{opacity:.85}}
+  @keyframes splashOut{to{opacity:0;transform:scale(1.04);filter:blur(8px);visibility:hidden}}
+  @media (prefers-reduced-motion: reduce){
+    #splash, #splash .splash-icon, #splash .splash-title, #splash .splash-sub, #splash .splash-note{
+      animation:none !important;opacity:1 !important;transform:none !important;
+    }
+  }
 
-  <header>
-    <h1>📚 Study · Tareas</h1>
-    <div class="header-actions">
-      <button id="addTaskToggle" class="primary">Agregar tarea</button>
-      <button id="themeBtn">🌙 Tema</button>
-    </div>
-  </header>
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--panel);gap:10px;flex-wrap:wrap}
+  h1{font-size:18px;margin:0;letter-spacing:.3px}
+  .header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{cursor:pointer;border:1px solid var(--border);background:var(--panel);color:var(--text);
+         padding:8px 14px;border-radius:10px;font-size:14px;transition:.15s}
+  button:hover{border-color:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .primary:hover{filter:brightness(1.1)}
+  .danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .small{font-size:12px;padding:6px 10px}
+  main{max-width:1100px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .panel h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 12px}
+  .panel .sub{font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:6px}
 
-  <main>
-    <section id="taskFormPanel" style="padding:0;border:none;background:transparent">
-      <div class="task-form-panel" id="taskFormWrap">
-        <div class="panel" style="border:1px solid var(--border);border-radius:var(--radius);padding:16px">
-          <h2 style="font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 12px">Nueva tarea</h2>
-          <form class="task-form" id="taskForm" autocomplete="off">
-            <label>Materia
-              <select id="taskSubject">
-                <option value="">— Selecciona —</option>
-                <option>Matemáticas</option>
-                <option>Literatura</option>
-                <option>C. Sociales</option>
-                <option>Biología</option>
-                <option>Física</option>
-                <option>Química</option>
-                <option>E. Física</option>
-                <option>Inglés</option>
-                <option>Filosofía</option>
-                <option>Música</option>
-                <option>A. Plásticas</option>
-                <option>Valores</option>
-                <option value="__custom__">Personalizado</option>
-              </select>
-            </label>
-            <label id="customSubjectLabel" style="display:none">Materia personalizada
-              <input type="text" id="taskCustomSubject" placeholder="Escribe la materia">
-            </label>
+  input, select, textarea{
+    width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);
+    background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;
+  }
+  input:focus, select:focus, textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  select{
+    appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%239aa0c3' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;
+  }
+  [data-theme="light"] select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%236b7190' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  }
+  textarea{resize:vertical;min-height:56px}
 
-            <label class="full">Nombre de tarea
-              <input type="text" id="taskTitle" placeholder="Nombre de tarea" required>
-            </label>
+  /* ===== Banner de recordatorios (glass) ===== */
+  .reminder-banner{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:10px 14px;border-radius:14px;
+    background:rgba(22,24,40,.55);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    color:var(--text);position:relative;overflow:hidden;
+  }
+  [data-theme="light"] .reminder-banner{
+    background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.08);
+    box-shadow:0 10px 30px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .reminder-banner::before{
+    content:"";position:absolute;inset:-40% -20%;
+    background:linear-gradient(115deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.18) 40%,rgba(255,255,255,0) 60%);
+    transform:translateX(-30%);pointer-events:none;animation:sheen 6s ease-in-out infinite;
+  }
+  @keyframes sheen{0%,100%{transform:translateX(-30%)}50%{transform:translateX(30%)}}
+  .reminder-banner .rb-title{font-weight:700;font-size:14px;position:relative;z-index:1}
+  .reminder-banner .rb-chip{
+    position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;
+    padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;
+    border:1px solid transparent;background:rgba(255,255,255,.08);color:var(--text);
+  }
+  .reminder-banner .rb-chip:hover{filter:brightness(1.1)}
+  .rb-chip.rb-late{background:rgba(255,92,122,.18);border-color:rgba(255,92,122,.35);color:var(--danger)}
+  .rb-chip.rb-soon{background:rgba(255,193,7,.18);border-color:rgba(255,193,7,.35);color:var(--warn)}
+  .rb-chip.rb-exam{background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.35);color:var(--accent2)}
+  .reminder-banner .rb-spacer{flex:1}
 
-            <label class="full">Descripción
-              <textarea id="taskDesc" placeholder="Descripción (cómo hacer la tarea, pasos, materiales...)"></textarea>
-            </label>
+  /* ===== Panel desplegable de recordatorios ===== */
+  .reminder-list{margin-top:10px;display:none;flex-direction:column;gap:6px;position:relative;z-index:1;width:100%}
+  .reminder-list.open{display:flex}
+  .reminder-item{
+    display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 10px;
+    border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+    cursor:pointer;
+  }
+  [data-theme="light"] .reminder-item{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.08)}
+  .reminder-item:hover{border-color:var(--accent)}
+  .reminder-item .ri-title{font-weight:600}
+  .reminder-item .ri-meta{color:var(--muted);font-size:11px;margin-left:auto}
+  .reminder-item .ri-tag{padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700}
+  .ri-tag.late{background:rgba(255,92,122,.18);color:var(--danger)}
+  .ri-tag.soon{background:rgba(255,193,7,.18);color:var(--warn)}
+  .ri-tag.exam{background:rgba(34,211,238,.18);color:var(--accent2)}
 
-            <label class="full">Fecha (opcional)
-              <div class="date-block">
-                <input type="text" id="taskDay" inputmode="numeric" maxlength="2" placeholder="dd">
-                <input type="text" id="taskMonth" inputmode="numeric" maxlength="2" placeholder="mm">
-                <span class="year">/ 27</span>
-              </div>
-            </label>
+  /* ===== Formulario ===== */
+  .task-form-panel{overflow:hidden;max-height:0;opacity:0;
+    transition:max-height .35s ease, opacity .25s ease, margin .25s ease;margin:0;}
+  .task-form-panel.open{max-height:900px;opacity:1;margin-bottom:4px}
+  .task-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .task-form .full{grid-column:1/-1}
+  .task-form label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);gap:4px}
+  .task-form .date-block{display:flex;gap:6px;align-items:flex-end}
+  .task-form .date-block input{flex:1;text-align:center;font-variant-numeric:tabular-nums}
+  .task-form .date-block .year{flex:0 0 auto;display:flex;align-items:center;color:var(--muted);font-size:12px;padding-bottom:8px}
+  .task-form .actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+  @media(max-width:600px){.task-form{grid-template-columns:1fr}}
 
-            <div class="actions">
-              <button type="button" id="cancelTaskBtn">Cancelar</button>
-              <button type="submit" class="primary">+ Añadir</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
+  /* ===== Búsqueda ===== */
+  .search-bar{display:flex;gap:8px;align-items:center;margin-bottom:12px;position:relative}
+  .search-bar input{padding-right:34px}
+  .search-clear{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:26px;height:26px;border-radius:50%;border:none;background:transparent;
+    color:var(--muted);font-size:14px;cursor:pointer;display:none;align-items:center;justify-content:center;
+  }
+  .search-clear.show{display:flex}
+  .search-clear:hover{background:var(--bg);color:var(--text)}
+  .empty-search{
+    text-align:center;color:var(--muted);font-size:13px;padding:22px 10px;
+    border:1px dashed var(--border);border-radius:12px;background:var(--bg);
+  }
+  .empty-search button{margin-top:8px;font-size:12px;padding:6px 10px}
 
-    <section class="panel" id="schedulePanel" style="display:none">
-      <div class="schedule-head">
-        <h2>Horario semanal</h2>
-        <div class="actions">
-          <button type="button" id="editScheduleBtn">Editar horario</button>
-          <button type="button" id="clearScheduleBtn">Limpiar</button>
-        </div>
-      </div>
-      <div id="scheduleView"></div>
-    </section>
+  /* ===== Kanban ===== */
+  .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:800px){.kanban{grid-template-columns:1fr}}
+  .col{background:var(--bg);border:1px dashed var(--border);border-radius:12px;padding:10px;min-height:220px}
+  .col h3{font-size:13px;margin:0 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .col.drag-over{border-color:var(--accent);background:rgba(124,92,255,.08)}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 10px 10px;
+        margin-bottom:8px;cursor:grab;font-size:14px;position:relative;transition:box-shadow .2s, border-color .2s}
+  .card:active{cursor:grabbing}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .card.flash{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(34,211,238,.28);animation:flash .9s ease}
+  @keyframes flash{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+  .card .title{font-weight:600;margin-bottom:4px;padding-right:26px}
+  .card .desc{font-size:12px;color:var(--muted);line-height:1.35;white-space:pre-wrap;
+              display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .desc.expanded{-webkit-line-clamp:unset;overflow:visible}
+  .card .desc-toggle{background:none;border:none;color:var(--accent);padding:0;font-size:11px;margin-top:2px}
+  .card .meta{display:flex;gap:6px;margin-top:6px;font-size:11px;flex-wrap:wrap;align-items:center}
+  .tag{padding:2px 7px;border-radius:999px;background:rgba(124,92,255,.15);color:var(--accent)}
+  .urgency{font-weight:600}
+  .urgency-hoy{background:rgba(255,92,122,.18);color:var(--danger)}
+  .urgency-manana{background:rgba(255,193,7,.18);color:var(--warn)}
+  .urgency-proximo{background:rgba(34,211,238,.18);color:var(--accent2)}
+  .urgency-nohorario{background:rgba(154,160,195,.14);color:var(--muted)}
+  .type-tag{font-weight:600}
+  .type-tarea{background:rgba(124,92,255,.15);color:var(--accent)}
+  .type-examen{background:rgba(255,92,122,.18);color:var(--danger)}
+  .type-entrega{background:rgba(255,193,7,.18);color:var(--warn)}
+  .type-exposicion{background:rgba(34,211,238,.18);color:var(--accent2)}
+  .card .date-tag{color:var(--muted);font-size:11px}
+  .card-actions{display:flex;gap:4px;margin-top:8px}
+  .card-actions button{flex:1;padding:4px;font-size:12px;border-radius:8px;background:var(--bg)}
+  .card-actions button:disabled{opacity:.3;cursor:default}
 
-    <section class="panel">
-      <h2>Tablero de tareas</h2>
-      <div class="kanban">
-        <div class="col" data-status="todo"><h3>Pendiente</h3></div>
-        <div class="col" data-status="doing"><h3>En proceso</h3></div>
-        <div class="col" data-status="done"><h3>Terminado</h3></div>
-      </div>
-    </section>
+  /* ===== Menú 3 puntos ===== */
+  .menu-wrap{position:absolute;top:6px;right:6px;z-index:5}
+  .menu-btn{background:transparent;border:none;color:var(--muted);font-size:16px;line-height:1;
+            padding:4px 6px;border-radius:8px;cursor:pointer}
+  .menu-btn:hover{background:var(--bg);color:var(--text)}
+  .menu-dropdown{position:absolute;right:0;top:26px;background:var(--panel);border:1px solid var(--border);
+                 border-radius:10px;min-width:150px;box-shadow:0 8px 24px rgba(0,0,0,.35);
+                 display:none;flex-direction:column;overflow:hidden}
+  .menu-dropdown.open{display:flex}
+  .menu-dropdown button{background:transparent;border:none;border-radius:0;text-align:left;
+                        padding:9px 12px;font-size:13px;color:var(--text)}
+  .menu-dropdown button:hover{background:var(--bg)}
+  .menu-dropdown button.danger-item{color:var(--danger)}
 
-    <section class="panel">
-      <h2>Resumen</h2>
-      <div class="stats">
-        <div class="stat"><b id="statTodo">0</b><span>Pendientes</span></div>
-        <div class="stat"><b id="statDoing">0</b><span>En proceso</span></div>
-        <div class="stat"><b id="statDone">0</b><span>Terminadas</span></div>
-        <div class="stat"><b id="statTotal">0</b><span>Total</span></div>
-      </div>
+  /* ===== Stats / Doughnut ===== */
+  .stats{display:flex;gap:12px;flex-wrap:wrap}
+  .stat{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--border);
+        border-radius:12px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:22px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .donut-wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:14px;
+              background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .donut-canvas-box{position:relative;width:180px;height:180px;flex:0 0 auto}
+  .donut-canvas-box canvas{width:180px;height:180px;display:block}
+  .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;
+                align-items:center;justify-content:center;pointer-events:none;text-align:center}
+  .donut-center .pct{font-size:28px;font-weight:700;line-height:1;color:var(--text)}
+  .donut-center .lbl{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.6px}
+  .donut-legend{flex:1;min-width:160px;display:flex;flex-direction:column;gap:8px}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:13px}
+  .legend-dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+  .legend-item .name{color:var(--text)}
+  .legend-item .count{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+  .donut-empty{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+  @media(max-width:520px){
+    .donut-wrap{justify-content:center;text-align:center}
+    .donut-legend{width:100%}
+  }
 
-      <div class="donut-wrap" id="donutWrap">
-        <div class="donut-canvas-box">
-          <canvas id="donutCanvas" width="180" height="180" aria-label="Distribución de tareas por estado"></canvas>
-          <div class="donut-center">
-            <span class="pct" id="donutPct">0%</span>
-            <span class="lbl" id="donutLbl">Terminadas</span>
-          </div>
-        </div>
-        <div class="donut-legend" id="donutLegend"></div>
-      </div>
-    </section>
-  </main>
+  /* ===== Horario ===== */
+  .schedule-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .schedule-head h2{margin:0}
+  .schedule-head .actions{display:flex;gap:6px}
+  .schedule-head .actions button{font-size:12px;padding:6px 10px}
+  .schedule-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+  .schedule-table th, .schedule-table td{
+    border:1px solid var(--border);padding:8px 6px;text-align:center;vertical-align:middle;
+  }
+  .schedule-table th{background:var(--bg);color:var(--muted);font-weight:600;font-size:12px;
+                     text-transform:uppercase;letter-spacing:.6px}
+  .schedule-table td.period{background:var(--bg);color:var(--muted);font-weight:700;width:52px}
+  .schedule-table td.subject{color:var(--text);min-height:36px;height:36px;word-break:break-word}
+  .schedule-table td.subject.empty{color:var(--muted);font-style:italic;font-size:12px}
+  .schedule-table tr.recess td{
+    background:rgba(124,92,255,.08);color:var(--muted);font-style:italic;font-size:12px;
+    letter-spacing:.8px;text-transform:uppercase;padding:5px;
+  }
+  [data-theme="light"] .schedule-table tr.recess td{background:rgba(91,61,245,.06)}
 
-  <!-- Modal/Onboarding Horario -->
-  <div class="schedule-modal-backdrop" id="scheduleModal">
-    <div class="schedule-modal" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
-      <h3 id="scheduleModalTitle">Horario semanal</h3>
-      <p class="subtitle" id="scheduleModalSubtitle">Configura tus materias por día. Puedes editarlo después.</p>
-      <div id="scheduleEditorWrap"></div>
-      <div class="editor-actions">
-        <button type="button" id="scheduleCancelBtn" style="display:none">Cancelar</button>
-        <button type="button" class="primary" id="scheduleSaveBtn">Listo</button>
-      </div>
-    </div>
-  </div>
+  .schedule-editor{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+  .schedule-editor th, .schedule-editor td{
+    border:1px solid var(--border);padding:4px;text-align:center;vertical-align:middle;
+  }
+  .schedule-editor th{background:var(--bg);color:var(--muted);font-weight:600;font-size:11px;
+                      text-transform:uppercase;letter-spacing:.5px;padding:6px 4px}
+  .schedule-editor td.period{background:var(--bg);color:var(--muted);font-weight:700;width:42px}
+  .schedule-editor select{font-size:12px;padding:6px 8px;padding-right:24px;border-radius:8px}
+  .schedule-editor .custom-input{margin-top:4px;font-size:11px;padding:4px 6px;border-radius:6px;display:none;}
+  .schedule-editor .custom-input.show{display:block}
+  .schedule-editor tr.recess td{
+    background:rgba(124,92,255,.08);color:var(--muted);font-style:italic;font-size:11px;
+    letter-spacing:.6px;text-transform:uppercase;padding:4px;
+  }
+  [data-theme="light"] .schedule-editor tr.recess td{background:rgba(91,61,245,.06)}
+  .editor-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
-  <!-- Modal editar tarea -->
-  <div class="modal-backdrop" id="editModal">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
-      <h3 id="editTitle">Editar tarea</h3>
-      <form id="editForm" autocomplete="off">
-        <input type="hidden" id="editId">
-        <div class="task-form" style="margin:0">
-          <label>Materia
-            <select id="editSubject">
-              <option value="">— Selecciona —</option>
-              <option>Matemáticas</option>
-              <option>Literatura</option>
-              <option>C. Sociales</option>
-              <option>Biología</option>
-              <option>Física</option>
-              <option>Química</option>
-              <option>E. Física</option>
-              <option>Inglés</option>
-              <option>Filosofía</option>
-              <option>Música</option>
-              <option>A. Plásticas</option>
-              <option>Valores</option>
-              <option value="__custom__">Personalizado</option>
-            </select>
-          </label>
-          <label id="editCustomSubjectLabel" style="display:none">Materia personalizada
-            <input type="text" id="editCustomSubject">
-          </label>
+  .schedule-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;
+                           align-items:flex-start;justify-content:center;z-index:150;padding:20px;overflow:auto}
+  .schedule-modal-backdrop.open{display:flex}
+  .schedule-modal{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+                  width:100%;max-width:980px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .schedule-modal h3{margin:0 0 4px;font-size:16px}
+  .schedule-modal .subtitle{color:var(--muted);font-size:12px;margin:0 0 14px}
 
-          <label class="full">Nombre de tarea
-            <input type="text" id="editTitleInput" required>
-          </label>
+  /* ===== Calendario ===== */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .cal-head .cal-nav{display:flex;gap:6px;align-items:center}
+  .cal-head .cal-month{font-weight:700;font-size:15px;min-width:160px;text-align:center;text-transform:capitalize}
+  .cal-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .cal-filter{
+    font-size:11px;padding:4px 9px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--border);background:var(--bg);color:var(--muted);
+  }
+  .cal-filter.active{color:#fff;border-color:transparent}
+  .cal-filter[data-type="tarea"].active{background:var(--accent)}
+  .cal-filter[data-type="examen"].active{background:var(--danger)}
+  .cal-filter[data-type="entrega"].active{background:var(--warn)}
+  .cal-filter[data-type="exposicion"].active{background:var(--accent2)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  @media(max-width:600px){.cal-grid{gap:3px}}
+  .cal-dow{font-size:10px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.5px;padding:4px 0}
+  .cal-cell{
+    background:var(--bg);border:1px solid var(--border);border-radius:10px;
+    min-height:72px;padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;
+    transition:.15s;
+  }
+  .cal-cell:hover{border-color:var(--accent)}
+  .cal-cell.other-month{opacity:.4}
+  .cal-cell.today{border-color:var(--accent);box-shadow:0 0 0 2px rgba(124,92,255,.25)}
+  .cal-cell .cal-daynum{font-size:11px;font-weight:700;color:var(--muted)}
+  .cal-cell.today .cal-daynum{color:var(--accent)}
+  .cal-cell .cal-badges{display:flex;gap:3px;flex-wrap:wrap}
+  .cal-badge{
+    font-size:9px;font-weight:700;padding:1px 5px;border-radius:999px;line-height:1.4;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+  }
+  .cal-badge.tarea{background:rgba(124,92,255,.18);color:var(--accent)}
+  .cal-badge.examen{background:rgba(255,92,122,.18);color:var(--danger)}
+  .cal-badge.entrega{background:rgba(255,193,7,.18);color:var(--warn)}
+  .cal-badge.exposicion{background:rgba(34,211,238,.18);color:var(--accent2)}
+  .cal-dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);display:inline-block}
 
-          <label class="full">Descripción
-            <textarea id="editDesc"></textarea>
-          </label>
+  /* ===== Modales ===== */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;
+                  align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal-backdrop.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+         max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:18px}
+  .modal h3{margin:0 0 12px;font-size:16px}
+  .modal .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+  .modal p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
 
-          <label class="full">Fecha (opcional)
-            <div class="date-block">
-              <input type="text" id="editDay" inputmode="numeric" maxlength="2" placeholder="dd">
-              <input type="text" id="editMonth" inputmode="numeric" maxlength="2" placeholder="mm">
-              <span class="year">/ 27</span>
-            </div>
-          </label>
+  /* ===== Toast ===== */
+  .toast-container{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:100}
+  .toast{background:var(--panel);border:1px solid var(--accent2);color:var(--text);
+         padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.3);
+         animation:slideIn .25s ease;display:flex;align-items:center;gap:8px}
+  .toast .icon{color:var(--accent2);font-size:16px}
+  @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+  .toast.out{animation:slideOut .25s ease forwards}
+  @keyframes slideOut{to{transform:translateX(120%);opacity:0}}
 
-          <label class="full">Estado / Columna
-            <select id="editStatus">
-              <option value="todo">Pendiente</option>
-              <option value="doing">En proceso</option>
-              <option value="done">Terminado</option>
-            </select>
-          </label>
-        </div>
-        <div class="modal-actions">
-          <button type="button" id="editCancel">Cancelar</button>
-          <button type="submit" class="primary">Guardar cambios</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal eliminar -->
-  <div class="modal-backdrop" id="deleteModal">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
-      <h3 id="deleteTitle">Eliminar tarea</h3>
-      <p>¿Eliminar definitivamente esta tarea? Esta acción no se puede deshacer.</p>
-      <div class="modal-actions">
-        <button type="button" id="deleteCancel">Cancelar</button>
-        <button type="button" class="danger" id="deleteConfirm">Eliminar definitivamente</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Glass confirm -->
-  <div class="glass-confirm" id="glassConfirm" role="alertdialog" aria-live="assertive" aria-hidden="true">
-    <p class="gc-msg" id="gcMsg"></p>
-    <div class="gc-actions">
-      <button type="button" class="gc-cancel" id="gcCancel">No</button>
-      <button type="button" class="gc-confirm" id="gcOk">Estoy seguro</button>
-    </div>
-  </div>
-
-  <div class="toast-container" id="toastContainer"></div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+  /* ===== Glass confirm ===== */
+  .glass-confirm{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%, 140%);
+    z-index:200;pointer-events:auto;width:min(420px, calc(100vw - 32px));
+    padding:16px 18px;border-radius:18px;
+    background:rgba(22, 24, 40, .55);border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+    color:#f2f4ff;overflow:hidden;opacity:0;
+    transition:transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .25s ease;
+  }
+  .glass-confirm.show{transform:translate(-50%, 0);opacity:1}
+  .glass-confirm::before{
+    content:"";position:absolute;inset:-40% -20%;
+    background:linear-gradient(115deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.22) 38%,rgba(255,255,255,.05) 50%,rgba(255,255,255,0) 62%);
+    transform:translateX(-30%);pointer-events:none;animation:sheen 4.5s ease-in-out infinite;
+  }
+  .glass-confirm .gc-msg{position:relative;z-index:1;font-size:14px;font-weight:600;line-height:1.35;margin:0 0 12px;letter-spacing:.2px}
+  .glass-confirm .gc-actions{position:relative;z-index:1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .glass
